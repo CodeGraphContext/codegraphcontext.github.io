@@ -786,6 +786,23 @@ keep their priority over Runcrate. An explicit <code>LITELLM_MODEL</code> takes 
 over all provider keys. Use only the Runcrate key and unset <code>LITELLM_MODEL</code> to select it.
 AI queries send the question, graph schema and query results to the selected
 provider to generate and explain read-only Cypher queries.</p>
+<h3 id="natural-language-graph-queries-with-worldrouter">Natural-language graph queries with WorldRouter</h3>
+<p>The AI query feature can also use <a href="https://www.worldrouter.ai/">WorldRouter</a>,
+an OpenAI-compatible gateway for Claude, GPT, Gemini, DeepSeek, Kimi and GLM models.
+Create a key at <a href="https://www.worldrouter.ai/dashboard/api-keys">worldrouter.ai/dashboard/api-keys</a>
+and set it before starting the server:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">WORLDROUTER_API_KEY</span><span class="o">=</span><span class="s2">"your-worldrouter-key"</span>
+cgc<span class="w"> </span>visualize
+</code></pre></div>
+<p>The default endpoint is <code>https://inference-api.worldrouter.ai/v1</code> and the default
+model is <code>deepseek-v4-flash</code>. Set <code>WORLDROUTER_API_BASE</code> or <code>WORLDROUTER_MODEL</code> to
+override them, for example <code>WORLDROUTER_MODEL=gemini-4-neon</code>. Model IDs have no
+vendor prefix; see the <a href="https://www.worldrouter.ai/models">model list</a>.</p>
+<p>Gemini, OpenAI, Atlas Cloud, Cheaper Inference, API Route, Standard Compute and
+Runcrate keep their priority over WorldRouter. An explicit <code>LITELLM_MODEL</code> takes
+precedence over all provider keys. Use only the WorldRouter key and unset
+<code>LITELLM_MODEL</code> to select it. AI queries send the question, graph schema and query
+results to the selected provider to generate and explain read-only Cypher queries.</p>
 <hr />
 <h2 id="3-neo4j-browser-visualizations-neo4j-backend-only">3. Neo4j Browser Visualizations (Neo4j Backend Only)</h2>
 <p>If you are using Neo4j as your active database backend, you can leverage the native <strong>Neo4j Browser Console</strong> for complex Cypher queries.</p>
