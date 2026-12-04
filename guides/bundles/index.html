@@ -12,7 +12,7 @@
         <link rel="prev" href="../contexts/">
       
       
-        <link rel="next" href="../visualization/">
+        <link rel="next" href="../migrate-between-backends/">
       
       
         
@@ -607,6 +607,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../migrate-between-backends/"
+          class="rw-sidebar__link ">
+          Migrate Between Backends
+        </a>
+        
         <a href="../visualization/"
           class="rw-sidebar__link ">
           Interactive Visualization
@@ -755,6 +760,9 @@
 </code></pre></div>
 <hr />
 <h2 id="quick-start">🚀 Quick Start</h2>
+<p>To copy an entire indexed graph into a different database, see
+<a href="../migrate-between-backends/">Migrate Between Backends</a>. The explicit migration
+command retains an export checkpoint and refuses a populated target.</p>
 <h3 id="creating-bundles">Creating Bundles</h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># Export current indexed repository</span>
 cgc<span class="w"> </span>bundle<span class="w"> </span><span class="nb">export</span><span class="w"> </span>my-project.cgc<span class="w"> </span>--repo<span class="w"> </span>/path/to/project
