@@ -730,11 +730,10 @@
 <p>An explicit <code>CGC_RUNTIME_DB_TYPE</code> override takes precedence over <code>DEFAULT_DATABASE</code> (<code>cgc config db</code>). Without either, CGC considers:</p>
 <ol>
 <li>FalkorDB Remote when <code>FALKORDB_HOST</code> is configured.</li>
-<li>On Windows: Relate (included in a standard install). On Linux/macOS: FalkorDB Lite when usable (Python 3.12+), with the following fallbacks.</li>
-<li>KuzuDB when available.</li>
-<li>LadybugDB when available.</li>
-<li>Configured Neo4j, then configured Nornic.</li>
+<li>On Windows or Python 3.10/3.11: Relate (included in a standard install).</li>
+<li>On Linux/macOS with Python 3.12+: FalkorDB Lite when usable, then available KuzuDB, available LadybugDB, configured Neo4j, then configured Nornic.</li>
 </ol>
+<p>Saved choices, including explicitly selected KuzuDB contexts, keep their backend.</p>
 <p>Python/platform dependency markers affect which drivers exist. In particular, CGC excludes Kuzu on macOS/Windows with Python 3.14+, so Ladybug can become the embedded fallback there. Some explicitly requested backends can also fall back when unavailable. Check diagnostics for the engine actually selected. See <a href="../../concepts/backends/">Database Backends</a>.</p>
 <h3 id="neo4j-username-key">Neo4j username key</h3>
 <p>Use <strong><code>NEO4J_USERNAME</code></strong>, not <code>NEO4J_USER</code>. The latter is not a valid <code>cgc config set</code> key.</p>
@@ -806,7 +805,7 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 <tbody>
 <tr>
 <td style="text-align: left;"><strong><code>DEFAULT_DATABASE</code></strong></td>
-<td style="text-align: left;">Windows: <code>relate</code>; Linux/macOS: <code>falkordb</code></td>
+<td style="text-align: left;">Windows or Python 3.10/3.11: <code>relate</code>; Linux/macOS with Python 3.12+: <code>falkordb</code></td>
 <td style="text-align: left;">Active database engine. Options: <code>relate</code>, <code>kuzudb</code>, <code>ladybugdb</code>, <code>falkordb</code>, <code>falkordb-remote</code>, <code>neo4j</code>, <code>nornic</code>. Saved selections take precedence.</td>
 </tr>
 <tr>

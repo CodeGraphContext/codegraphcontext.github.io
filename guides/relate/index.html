@@ -722,9 +722,10 @@
       <!-- The actual markdown content -->
       <div class="rw-main-content md-typeset">
         <h1 id="relate-embedded-backend">Relate embedded backend</h1>
-<p>Relate is an in-process Cypher database and CGC's default on Windows. A standard
-Windows installation includes its driver. On Linux/macOS, install the extra to
-select it instead of the default FalkorDB Lite:</p>
+<p>Relate is an in-process Cypher database and CGC's default on Windows and Python
+3.10/3.11. A standard installation includes its driver in those environments.
+On Linux/macOS with Python 3.12+, install the extra to select it instead of the
+default FalkorDB Lite:</p>
 <div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'codegraphcontext[relate]'</span>
 cgc<span class="w"> </span>--database<span class="w"> </span>relate<span class="w"> </span>--db-path<span class="w"> </span>./code-graph<span class="w"> </span>index<span class="w"> </span>./src
 cgc<span class="w"> </span>--database<span class="w"> </span>relate<span class="w"> </span>--db-path<span class="w"> </span>./code-graph<span class="w"> </span>analyze<span class="w"> </span>callers<span class="w"> </span>my_function
@@ -741,8 +742,10 @@ cgc<span class="w"> </span>context<span class="w"> </span>create<span class="w">
 <code>~/.codegraphcontext/global/db/relate</code>. Named and local contexts have their own
 <code>db/relate</code> directories. <code>RELATE_PATH</code> configures the global path;
 <code>--db-path</code> / <code>CGC_RUNTIME_DB_PATH</code> overrides it for an invocation. Explicit saved
-choices take precedence over the Windows default. Relate does not silently fall
-back to a different engine if its native library or store cannot be opened.</p>
+choices take precedence over the platform/Python default. An explicitly selected
+KuzuDB context keeps using KuzuDB; changing defaults does not migrate its data.
+Relate does not silently fall back to a different engine if its native library
+or store cannot be opened.</p>
 <p>CGC uses a directory store because it permits another process to open a
 read-only snapshot beside the writer. Do not point Relate at an existing store
 created by another backend. Relate has fixed namespaces: use CGC contexts for

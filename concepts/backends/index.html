@@ -738,7 +738,7 @@
 <td>Relate</td>
 <td><code>relate</code></td>
 <td>Native in-process Cypher graph</td>
-<td>Default on Windows; included in Windows installs. Elsewhere use <code>pip install 'codegraphcontext[relate]'</code>. One writer, concurrent read-only snapshots; graph fits in memory. See <a href="../../guides/relate/">Relate</a>.</td>
+<td>Default and included on Windows and Python 3.10/3.11. Elsewhere use <code>pip install 'codegraphcontext[relate]'</code>. One writer, concurrent read-only snapshots; graph fits in memory. See <a href="../../guides/relate/">Relate</a>.</td>
 </tr>
 <tr>
 <td>FalkorDB Lite</td>
@@ -826,9 +826,9 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 <li><code>CGC_RUNTIME_DB_TYPE</code> selects a per-invocation backend, including CLI <code>--database</code> choices.</li>
 <li><code>DEFAULT_DATABASE</code> selects the configured default (<code>cgc config db</code>).</li>
 <li>Without either override, <code>FALKORDB_HOST</code> selects remote FalkorDB.</li>
-<li>On Windows, CGC uses Relate. On Linux/macOS, it tries usable FalkorDB Lite, available KuzuDB, available LadybugDB, configured Neo4j, then configured Nornic.</li>
+<li>On Windows or Python 3.10/3.11, CGC uses Relate. On Linux/macOS with Python 3.12+, it tries usable FalkorDB Lite, available KuzuDB, available LadybugDB, configured Neo4j, then configured Nornic.</li>
 </ol>
-<p>New global, named and per-repository contexts use the platform default unless a
+<p>New global, named and per-repository contexts use the platform/Python default unless a
 backend is configured. Existing contexts and saved backend choices retain their
 engine. A backend switch does not automatically migrate existing data; use
 <code>cgc bundle migrate</code> with explicit source and target paths.</p>

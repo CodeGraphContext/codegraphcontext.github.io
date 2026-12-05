@@ -740,17 +740,17 @@
 <hr />
 <h2 id="2-database-driver-setup">2. Database Driver Setup</h2>
 <p>A standard CGC installation resolves the drivers permitted by its Python and platform dependency markers. Avoid independently upgrading native drivers past CGC's declared bounds; <a href="https://github.com/CodeGraphContext/CodeGraphContext/blob/main/pyproject.toml">pyproject.toml</a> is authoritative.</p>
-<p>On Windows, CGC includes and selects Relate by default. On Linux/macOS with Python 3.12+, CGC tries available FalkorDB Lite first. It then considers available KuzuDB and LadybugDB engines before configured graph servers. Kuzu is excluded from CGC installs on macOS/Windows with Python 3.14+, where Ladybug provides an embedded alternative. An explicit configuration can change this selection. See <a href="../../concepts/backends/">Database Backends</a> and run <code>cgc doctor</code> to verify the actual engine.</p>
+<p>On Windows and on Python 3.10/3.11, CGC includes and selects Relate by default. On Linux/macOS with Python 3.12+, CGC tries available FalkorDB Lite first. If Lite is unavailable there, it considers available KuzuDB and LadybugDB engines before configured graph servers. Kuzu is excluded from CGC installs on macOS/Windows with Python 3.14+, where Ladybug provides an embedded alternative. Saved choices and existing contexts are preserved. See <a href="../../concepts/backends/">Database Backends</a> and run <code>cgc doctor</code> to verify the actual engine.</p>
 <p>Native parser grammars can require a first-use download. Prepare them before an offline demo using the <a href="../../reference/mcp-operating-notes/#first-use-grammars-and-offline-work">grammar cache guidance</a>.</p>
 <hr />
 <h2 id="3-configuring-the-default-backend">3. Configuring the Default Backend</h2>
-<p>To use Relate on Linux/macOS, install <code>pip install 'codegraphcontext[relate]'</code>.
+<p>Relate is included on Windows and Python 3.10/3.11. To use it on Linux/macOS with Python 3.12+, install <code>pip install 'codegraphcontext[relate]'</code>.
 See the <a href="../../guides/relate/">Relate guide</a> for persistent stores and process ownership.</p>
 <p>Set your preferred default database backend in the global configuration:</p>
-<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>config<span class="w"> </span>db<span class="w"> </span>falkordb<span class="w">          </span><span class="c1"># FalkorDB Lite (default on Unix when falkordblite is installed)</span>
+<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>config<span class="w"> </span>db<span class="w"> </span>falkordb<span class="w">         </span><span class="c1"># FalkorDB Lite (Unix default on Python 3.12+)</span>
 cgc<span class="w"> </span>config<span class="w"> </span>db<span class="w"> </span>kuzudb<span class="w">          </span><span class="c1"># KuzuDB (where a compatible driver is available)</span>
 cgc<span class="w"> </span>config<span class="w"> </span>db<span class="w"> </span>ladybugdb<span class="w">       </span><span class="c1"># LadybugDB</span>
-cgc<span class="w"> </span>config<span class="w"> </span>db<span class="w"> </span>relate<span class="w">          </span><span class="c1"># Relate (Windows default; relate extra elsewhere)</span>
+cgc<span class="w"> </span>config<span class="w"> </span>db<span class="w"> </span>relate<span class="w">          </span><span class="c1"># Relate (Windows and Python 3.10/3.11 default)</span>
 cgc<span class="w"> </span>config<span class="w"> </span>db<span class="w"> </span>falkordb-remote<span class="w"> </span><span class="c1"># Remote FalkorDB server</span>
 cgc<span class="w"> </span>config<span class="w"> </span>db<span class="w"> </span>neo4j<span class="w">           </span><span class="c1"># Neo4j</span>
 cgc<span class="w"> </span>config<span class="w"> </span>db<span class="w"> </span>nornic<span class="w">          </span><span class="c1"># Nornic (Neo4j-compatible)</span>

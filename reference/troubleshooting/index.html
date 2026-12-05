@@ -735,7 +735,7 @@
 <h3 id="falkordb-lite-unix-dependencies">FalkorDB Lite Unix Dependencies</h3>
 <p>FalkorDB Lite only runs on Linux/macOS and requires <strong>Python 3.12+</strong>.
 - <strong>Reason</strong>: Underlying shared libraries are not compiled for Windows or older Python interpreter versions.
-- <strong>Resolution</strong>: Switch the active database context backend to <code>kuzudb</code> which is fully cross-platform.</p>
+- <strong>Resolution</strong>: Relate is included and selected by default on Windows and Python 3.10/3.11. To change an existing configured default, use <code>cgc config db relate</code>; migrate existing graphs with <code>cgc bundle migrate</code> and explicit source/target paths if needed. See the <a href="../../guides/relate/">Relate guide</a> for native wheel availability.</p>
 <hr />
 <h2 id="2-database-connection-failures">2. Database Connection Failures</h2>
 <h3 id="no-database-backend-available">"No database backend available"</h3>
