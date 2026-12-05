@@ -600,6 +600,11 @@
           Configuration Contexts
         </a>
         
+        <a href="guides/relate/"
+          class="rw-sidebar__link ">
+          Relate Backend
+        </a>
+        
         <a href="guides/bundles/"
           class="rw-sidebar__link ">
           Portable CGC Bundles
@@ -718,7 +723,7 @@
 <ul>
 <li><strong>Semantic AST Extraction</strong>: Utilizes tree-sitter for syntax analysis and SCIP (Sourcegraph Code Intelligence Protocol) for static symbol resolution across multiple directories.</li>
 <li><strong>Model Context Protocol (MCP) Integration</strong>: Built-in MCP server support allows AI models and IDE agents (Cursor, Claude, VS Code, Windsurf) to query the codebase context dynamically.</li>
-<li><strong>Pluggable Database Architecture</strong>: FalkorDB Lite on Unix (Python 3.12+), then available KuzuDB or LadybugDB fallbacks, plus configured FalkorDB Remote, Nornic, and Neo4j servers. See <a href="reference/config/#important-defaults-read-this-first">configuration defaults</a>.</li>
+<li><strong>Pluggable Database Architecture</strong>: Relate on Windows, FalkorDB Lite on Linux/macOS (Python 3.12+), KuzuDB and LadybugDB alternatives, plus configured FalkorDB Remote, Nornic, and Neo4j servers. See <a href="reference/config/#important-defaults-read-this-first">configuration defaults</a>.</li>
 <li><strong>Filesystem Synchronization</strong>: Integrated directory watchers monitor file updates and update the graph incrementally.</li>
 <li><strong>Portable Code Graphs</strong>: Supports exporting and importing serialized graph representations as <code>.cgc</code> bundles for offline sharing and registry integration.</li>
 </ul>
@@ -728,7 +733,7 @@
 <pre class="mermaid"><code>graph TD
     src[Source Code] --&gt; parse[Tree-sitter &amp; SCIP Ingestion]
     parse --&gt; builder[Graph Builder &amp; Linker]
-    builder --&gt; db[Graph Storage: KuzuDB, FalkorDB, Neo4j]
+    builder --&gt; db[Graph Storage: Relate, FalkorDB, KuzuDB, LadybugDB, Neo4j, Nornic]
     db --&gt; cli[CGC CLI Client]
     db --&gt; mcp[MCP Server Gateway]
     mcp --&gt; ai[AI Assistant Interfaces]</code></pre>

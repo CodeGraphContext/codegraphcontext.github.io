@@ -602,6 +602,11 @@
           Configuration Contexts
         </a>
         
+        <a href="../../guides/relate/"
+          class="rw-sidebar__link ">
+          Relate Backend
+        </a>
+        
         <a href="../../guides/bundles/"
           class="rw-sidebar__link ">
           Portable CGC Bundles
@@ -725,7 +730,7 @@
 <p>An explicit <code>CGC_RUNTIME_DB_TYPE</code> override takes precedence over <code>DEFAULT_DATABASE</code> (<code>cgc config db</code>). Without either, CGC considers:</p>
 <ol>
 <li>FalkorDB Remote when <code>FALKORDB_HOST</code> is configured.</li>
-<li>FalkorDB Lite when usable (Unix and Python 3.12+).</li>
+<li>On Windows: Relate (included in a standard install). On Linux/macOS: FalkorDB Lite when usable (Python 3.12+), with the following fallbacks.</li>
 <li>KuzuDB when available.</li>
 <li>LadybugDB when available.</li>
 <li>Configured Neo4j, then configured Nornic.</li>
@@ -759,7 +764,7 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 <p>Quickly updates the <code>DEFAULT_DATABASE</code> key:</p>
 <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>config<span class="w"> </span>db<span class="w"> </span>falkordb
 </code></pre></div>
-<p>Valid database backend identifiers: <code>kuzudb</code>, <code>ladybugdb</code>, <code>falkordb</code> (Lite/embedded), <code>falkordb-remote</code>, <code>neo4j</code>, and <code>nornic</code>.</p>
+<p>Valid database backend identifiers: <code>relate</code>, <code>kuzudb</code>, <code>ladybugdb</code>, <code>falkordb</code> (Lite/embedded), <code>falkordb-remote</code>, <code>neo4j</code>, and <code>nornic</code>.</p>
 <h3 id="4-reset-to-defaults">4. Reset to Defaults</h3>
 <p>Restores all keys to factory configurations:</p>
 <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>config<span class="w"> </span>reset
@@ -801,8 +806,8 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 <tbody>
 <tr>
 <td style="text-align: left;"><strong><code>DEFAULT_DATABASE</code></strong></td>
-<td style="text-align: left;"><code>falkordb</code></td>
-<td style="text-align: left;">Active database engine. Options: <code>kuzudb</code>, <code>ladybugdb</code>, <code>falkordb</code>, <code>falkordb-remote</code>, <code>neo4j</code>, <code>nornic</code>.</td>
+<td style="text-align: left;">Windows: <code>relate</code>; Linux/macOS: <code>falkordb</code></td>
+<td style="text-align: left;">Active database engine. Options: <code>relate</code>, <code>kuzudb</code>, <code>ladybugdb</code>, <code>falkordb</code>, <code>falkordb-remote</code>, <code>neo4j</code>, <code>nornic</code>. Saved selections take precedence.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>ENABLE_AUTO_WATCH</code></strong></td>
@@ -996,7 +1001,7 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 </tr>
 </tbody>
 </table>
-<h3 id="embedded-database-directories-kuzudb-ladybugdb-falkordb-lite">Embedded Database Directories (KuzuDB / LadybugDB / FalkorDB Lite)</h3>
+<h3 id="embedded-database-directories-relate-kuzudb-ladybugdb-falkordb-lite">Embedded Database Directories (Relate / KuzuDB / LadybugDB / FalkorDB Lite)</h3>
 <p>Local embedded database instances are stored on disk. Use the settings below to redirect them:</p>
 <table>
 <thead>
@@ -1011,6 +1016,11 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 <td style="text-align: left;"><strong><code>KUZUDB_PATH</code></strong></td>
 <td style="text-align: left;"><code>~/.codegraphcontext/global/db/kuzudb/</code></td>
 <td style="text-align: left;">Root storage directory for KuzuDB files.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>RELATE_PATH</code></strong></td>
+<td style="text-align: left;"><code>~/.codegraphcontext/global/db/relate/</code></td>
+<td style="text-align: left;">Persistent Relate directory. Named/local contexts use their own <code>db/relate</code> directory.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>LADYBUGDB_PATH</code></strong></td>

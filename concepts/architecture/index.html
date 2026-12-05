@@ -602,6 +602,11 @@
           Configuration Contexts
         </a>
         
+        <a href="../../guides/relate/"
+          class="rw-sidebar__link ">
+          Relate Backend
+        </a>
+        
         <a href="../../guides/bundles/"
           class="rw-sidebar__link ">
           Portable CGC Bundles
@@ -729,8 +734,8 @@
 
     subgraph Persistence Layer
         builder --&gt; db_api[Database Abstraction API]
-        db_api --&gt; embedded[Embedded: KuzuDB / LadybugDB / FalkorDB Lite]
-        db_api --&gt; server[Server: Neo4j / FalkorDB Remote]
+        db_api --&gt; embedded[Embedded: Relate / KuzuDB / LadybugDB / FalkorDB Lite]
+        db_api --&gt; server[Server: Neo4j / Nornic / FalkorDB Remote]
     end
 
     subgraph Interface Layer
@@ -756,8 +761,9 @@
 <ul>
 <li><strong>Database Abstraction API</strong>: A client layer exposing methods to write batch transactions (<code>write_nodes</code>, <code>write_edges</code>) and query graph relationships via Cypher or native bindings.</li>
 <li><strong>Embedded Engines</strong>:</li>
-<li><strong>FalkorDB Lite (Default on Unix)</strong>: Embedded in-memory graph engine when <code>falkordblite</code> is installed (Linux/macOS, Python 3.12+).</li>
-<li><strong>KuzuDB (Cross-platform fallback)</strong>: In-process C++ graph engine used automatically on Windows or when FalkorDB Lite is unavailable.</li>
+<li><strong>Relate (Default on Windows)</strong>: In-process Cypher engine, persistent directory stores and read-only snapshots. Other platforms can install the <code>relate</code> extra.</li>
+<li><strong>FalkorDB Lite (Default on Linux/macOS)</strong>: Embedded in-memory graph engine when <code>falkordblite</code> is installed (Linux/macOS, Python 3.12+).</li>
+<li><strong>KuzuDB (Cross-platform fallback)</strong>: In-process C++ graph engine used as a fallback when FalkorDB Lite is unavailable.</li>
 <li><strong>LadybugDB</strong>: SQL-based embedded graph engine designed for concurrent read/write transactions.</li>
 <li><strong>Networked Server Engines</strong>:</li>
 <li><strong>FalkorDB Remote</strong>: Remote client linking to FalkorDB instances.</li>

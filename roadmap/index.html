@@ -602,6 +602,11 @@
           Configuration Contexts
         </a>
         
+        <a href="../guides/relate/"
+          class="rw-sidebar__link ">
+          Relate Backend
+        </a>
+        
         <a href="../guides/bundles/"
           class="rw-sidebar__link ">
           Portable CGC Bundles
@@ -737,12 +742,14 @@
 </ul>
 <h3 id="12-graph-persistence-schemas">1.2 Graph Persistence &amp; Schemas</h3>
 <ul>
-<li><strong>Database Adapters</strong>: Consistent connection wrappers for 5 backend drivers:</li>
+<li><strong>Database Adapters</strong>: Consistent connection wrappers for 7 backend drivers:</li>
 <li><strong>FalkorDB Lite</strong>: Local embedded UNIX DB via Redislite.</li>
 <li><strong>FalkorDB Remote</strong>: Remote FalkorDB client.</li>
-<li><strong>KuzuDB</strong>: Local embedded relational-graph DB (default for Windows).</li>
+<li><strong>Relate</strong>: Embedded Cypher DB (default for Windows).</li>
+<li><strong>KuzuDB</strong>: Local embedded relational-graph DB (alternative/fallback).</li>
+<li><strong>LadybugDB</strong>: Embedded property-graph alternative.</li>
 <li><strong>Neo4j</strong>: Server-side graph database (AuraDB/Docker compatible).</li>
-<li><strong>Nornic DB</strong>: Neo4j-compatible embedded database driver.</li>
+<li><strong>Nornic DB</strong>: Neo4j-compatible Bolt server driver.</li>
 <li><strong>Graph Schema</strong>: Schema contracts enforcing 17 node labels (e.g., <code>Repository</code>, <code>File</code>, <code>Function</code>, <code>Class</code>, <code>Variable</code>, <code>Interface</code>, <code>Enum</code>, <code>Parameter</code>) and 7 relationship types (<code>CONTAINS</code>, <code>CALLS</code>, <code>IMPORTS</code>, <code>INHERITS</code>, <code>IMPLEMENTS</code>, <code>HAS_PARAMETER</code>, <code>INCLUDES</code>).</li>
 </ul>
 <h3 id="13-query-analysis-codefinder">1.3 Query &amp; Analysis (CodeFinder)</h3>

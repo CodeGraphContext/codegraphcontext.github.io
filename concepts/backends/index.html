@@ -602,6 +602,11 @@
           Configuration Contexts
         </a>
         
+        <a href="../../guides/relate/"
+          class="rw-sidebar__link ">
+          Relate Backend
+        </a>
+        
         <a href="../../guides/bundles/"
           class="rw-sidebar__link ">
           Portable CGC Bundles
@@ -730,6 +735,12 @@
 </thead>
 <tbody>
 <tr>
+<td>Relate</td>
+<td><code>relate</code></td>
+<td>Native in-process Cypher graph</td>
+<td>Default on Windows; included in Windows installs. Elsewhere use <code>pip install 'codegraphcontext[relate]'</code>. One writer, concurrent read-only snapshots; graph fits in memory. See <a href="../../guides/relate/">Relate</a>.</td>
+</tr>
+<tr>
 <td>FalkorDB Lite</td>
 <td><code>falkordb</code></td>
 <td>Local engine managed by CGC</td>
@@ -783,6 +794,7 @@ cgc<span class="w"> </span>doctor
 <p>Storage locations depend on the active configuration context and database path. See <a href="../../guides/contexts/">Configuration Contexts</a> before changing paths or moving stores.</p>
 <p>Select one local backend:</p>
 <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>config<span class="w"> </span>db<span class="w"> </span>falkordb
+cgc<span class="w"> </span>config<span class="w"> </span>db<span class="w"> </span>relate
 <span class="c1"># Or, when the corresponding native driver is available:</span>
 cgc<span class="w"> </span>config<span class="w"> </span>db<span class="w"> </span>kuzudb
 cgc<span class="w"> </span>config<span class="w"> </span>db<span class="w"> </span>ladybugdb
@@ -814,8 +826,12 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 <li><code>CGC_RUNTIME_DB_TYPE</code> selects a per-invocation backend, including CLI <code>--database</code> choices.</li>
 <li><code>DEFAULT_DATABASE</code> selects the configured default (<code>cgc config db</code>).</li>
 <li>Without either override, <code>FALKORDB_HOST</code> selects remote FalkorDB.</li>
-<li>Otherwise CGC tries usable FalkorDB Lite, available KuzuDB, available LadybugDB, configured Neo4j, then configured Nornic.</li>
+<li>On Windows, CGC uses Relate. On Linux/macOS, it tries usable FalkorDB Lite, available KuzuDB, available LadybugDB, configured Neo4j, then configured Nornic.</li>
 </ol>
+<p>New global, named and per-repository contexts use the platform default unless a
+backend is configured. Existing contexts and saved backend choices retain their
+engine. A backend switch does not automatically migrate existing data; use
+<code>cgc bundle migrate</code> with explicit source and target paths.</p>
 <p>This follows <code>get_database_manager</code> in <a href="https://github.com/CodeGraphContext/CodeGraphContext/blob/main/src/codegraphcontext/core/__init__.py">the backend selector</a>. Some explicit selections can also fall back when their backend is unavailable. A requested backend name does not prove that it supplied the results: inspect startup diagnostics and <code>cgc doctor</code> when validating backend behavior.</p>
       </div>
     </main>
