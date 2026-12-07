@@ -743,10 +743,10 @@
 <pre class="mermaid"><code>flowchart TD
     source["Source files"] --&gt; ingest["Tree-sitter or SCIP ingestion"]
     ingest --&gt; writer["Graph writers and reference resolution"]
-    writer --&gt; graph["Selected graph backend"]
-    graph --&gt; cli["CLI queries and reports"]
-    graph --&gt; mcp["MCP tools"]
-    graph --&gt; viz["Local visualization server"]
+    writer --&gt; store["Selected graph backend"]
+    store --&gt; cli["CLI queries and reports"]
+    store --&gt; mcp["MCP tools"]
+    store --&gt; viz["Local visualization server"]
     mcp --&gt; stdio["Local stdio clients"]
     mcp --&gt; http["HTTP gateway clients"]</code></pre>
 <h2 id="ingestion">Ingestion</h2>
