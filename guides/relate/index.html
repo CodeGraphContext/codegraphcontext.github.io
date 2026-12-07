@@ -489,7 +489,7 @@
                 stroke-width="2.5">
                 <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
                 <line x1="7" y1="7" x2="7.01" y2="7" />
-              </svg> <span id="git-version" title="Documentation source version">v0.6.13</span></span>
+              </svg> <span id="git-version" title="Documentation source version">v0.6.14</span></span>
             <span class="rw-stat"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
                 <path
                   d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
@@ -740,10 +740,9 @@
       <div class="rw-main-content md-typeset">
         <h1 id="relate-embedded-backend">Relate embedded backend</h1>
 <blockquote>
-<p><strong>Source install only:</strong> PyPI 0.6.13 does not include the Relate extra or
-dependency. Until 0.6.14 is published and its wheel passes a clean install,
-use the source installation below. The default policy on this page describes
-the merged source, not the 0.6.13 wheel.</p>
+<p><strong>Requires CodeGraphContext 0.6.14 or later.</strong> PyPI 0.6.13 does not include
+the Relate extra or dependency. Upgrade an older installation before using
+the commands and default policy on this page.</p>
 </blockquote>
 <p>Relate is an in-process Cypher database and CGC's default on Windows and Python
 3.10/3.11. A standard installation includes its driver in those environments.
@@ -776,13 +775,13 @@ default FalkorDB Lite.</p>
 </tbody>
 </table>
 <p>To explicitly select a persistent Relate graph:</p>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'codegraphcontext[relate] @ git+https://github.com/CodeGraphContext/CodeGraphContext.git@7dc8e6abd8ccf583aafb506dc08c84660abfdba6'</span>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span><span class="s1">'codegraphcontext[relate]&gt;=0.6.14'</span>
 cgc<span class="w"> </span>--database<span class="w"> </span>relate<span class="w"> </span>--db-path<span class="w"> </span>./code-graph<span class="w"> </span>index<span class="w"> </span>./src
 cgc<span class="w"> </span>--database<span class="w"> </span>relate<span class="w"> </span>--db-path<span class="w"> </span>./code-graph<span class="w"> </span>analyze<span class="w"> </span>callers<span class="w"> </span>my_function
 </code></pre></div>
 <p>For a source checkout use <code>pip install -e '.[relate]'</code>. This integration uses
 <code>relate-db&gt;=1.5.0,&lt;1.6</code>; the Python import is <code>relate</code>. Upstream publishes native
-wheels for Linux x86-64/ARM64, macOS ARM64 and Windows x86-64. An unsupported
+wheels for Linux x86-64/ARM64, macOS x86-64/ARM64 and Windows x86-64. An unsupported
 platform should use another supported CGC backend.</p>
 <h2 id="configuration-and-storage">Configuration and storage</h2>
 <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>config<span class="w"> </span>db<span class="w"> </span>relate
