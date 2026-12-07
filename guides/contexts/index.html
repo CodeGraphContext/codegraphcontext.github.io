@@ -8,6 +8,8 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/guides/contexts/">
+      
       
         <link rel="prev" href="../indexing/">
       
@@ -612,6 +614,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="../migrate-between-backends/"
           class="rw-sidebar__link ">
           Migrate Between Backends
@@ -654,6 +661,11 @@
           MCP Workflows
         </a>
         
+        <a href="../../cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="../../reference/mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -667,6 +679,11 @@
         <a href="../../reference/config/"
           class="rw-sidebar__link ">
           Configuration
+        </a>
+        
+        <a href="../../reference/config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="../../reference/troubleshooting/"
@@ -735,6 +752,7 @@
             falkordb/           &lt;-- Linux/macOS default with Python 3.12+
             relate/             &lt;-- Windows or Python 3.10/3.11 default
             kuzudb/             &lt;-- Global-mode KuzuDB storage directory
+            ladybugdb/          &lt;-- Global-mode LadybugDB storage directory
     contexts/
         ProjectA/
             db/
@@ -746,10 +764,38 @@
 <p>When executing a CLI command (e.g., <code>cgc index</code>) or starting an MCP session, CGC resolves the target database location in this priority order:</p>
 <ol>
 <li><strong>Context Override Flag</strong>: If <code>--context &lt;name&gt;</code> or <code>-c &lt;name&gt;</code> is provided, CGC routes all writes and queries to the specified named context.</li>
-<li><strong>Local Repository Scope</strong>: If the current directory contains a <code>.codegraphcontext/</code> folder, CGC operates in per-repo mode.</li>
+<li><strong>Local Repository Scope</strong>: When the configured mode is <code>per-repo</code>, CGC resolves or creates the local <code>.codegraphcontext/</code> folder. Its presence alone does not override <code>global</code> or <code>named</code> mode.</li>
 <li><strong>Global Config Setting</strong>: CGC reads the active mode (<code>global</code>, <code>per-repo</code>, or <code>named</code>) and default context name specified in <code>~/.codegraphcontext/config.yaml</code>.</li>
-<li><strong>Default Fallback</strong>: On Windows or Python 3.10/3.11, connects to Relate at <code>~/.codegraphcontext/global/db/relate/</code>. On Linux/macOS with Python 3.12+, uses usable FalkorDB Lite at <code>~/.codegraphcontext/global/db/falkordb/</code>, with KuzuDB/LadybugDB fallbacks. Saved choices and existing context metadata take precedence.</li>
+<li><strong>Default Fallback</strong>: Uses the configured global backend and its context path, subject to <a href="../../concepts/backends/#selection-and-fallback-order">backend availability and fallback</a>. Runtime database/path overrides take precedence during service initialization.</li>
 </ol>
+<p>For a fresh installation or a new global, named, or per-repository context with no configured backend:</p>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Python 3.10 / 3.11</th>
+<th>Python 3.12+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows</td>
+<td>Relate</td>
+<td>Relate</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td>Relate</td>
+<td>FalkorDB Lite</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td>Relate</td>
+<td>FalkorDB Lite</td>
+</tr>
+</tbody>
+</table>
+<p>New contexts inherit a saved <code>DEFAULT_DATABASE</code> when present. Existing context metadata retains its backend, including KuzuDB. Changing a default does not convert its store; use <a href="../migrate-between-backends/">bundle migration</a>. Each Relate context has its own <code>db/relate</code> directory; <code>RELATE_PATH</code> configures the global store.</p>
 <hr />
 <h2 id="context-modes">Context Modes</h2>
 <h3 id="1-global-mode-default">1. Global Mode (Default)</h3>
@@ -760,7 +806,7 @@ cgc<span class="w"> </span>context<span class="w"> </span>list
 <span class="c1"># Set mode to global</span>
 cgc<span class="w"> </span>context<span class="w"> </span>mode<span class="w"> </span>global
 </code></pre></div>
-<p>When indexing multiple repositories, their nodes are ingested into the same graph structure, which enables cross-project relationship tracing:</p>
+<p>When indexing multiple repositories, their nodes are ingested into the same graph structure, so queries can inspect them together; cross-project call resolution still depends on indexed imports and language coverage:</p>
 <div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>~/projects/service-api
 cgc<span class="w"> </span>index<span class="w"> </span>.
 
@@ -778,7 +824,7 @@ cgc<span class="w"> </span>list
 <p>When indexing inside a project, a local database folder is created within the repository root:</p>
 <div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>~/projects/service-api
 cgc<span class="w"> </span>index<span class="w"> </span>.
-<span class="c1"># Creates: ~/projects/service-api/.codegraphcontext/db/kuzudb/</span>
+<span class="c1"># Storage: ~/projects/service-api/.codegraphcontext/db/&lt;selected-backend&gt;/</span>
 </code></pre></div>
 <p>Graphs are completely isolated, and commands run within a repository only inspect the local database.</p>
 <p>When you first index in per-repo mode, CGC auto-creates <code>.codegraphcontext/</code> and seeds a local <code>config.yaml</code> from your global <code>DEFAULT_DATABASE</code>. Project-local <code>.codegraphcontext/.env</code> and <code>.env</code> files are loaded <strong>only in this mode</strong> (unless you set <code>CGC_LOAD_PROJECT_ENV=1</code>). In global or named mode, global <code>~/.codegraphcontext/.env</code> wins so cloned repos cannot override your credentials.</p>
@@ -807,7 +853,7 @@ cgc<span class="w"> </span>stats
 <h3 id="create-a-named-context">Create a Named Context</h3>
 <p>Create a context and optionally specify its target database driver and storage path:
 <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>context<span class="w"> </span>create<span class="w"> </span>mobile-app<span class="w"> </span>--database<span class="w"> </span>kuzudb<span class="w">   </span><span class="c1"># Or use shorthand aliases: --db, -db, -d</span>
-cgc<span class="w"> </span>context<span class="w"> </span>create<span class="w"> </span>mobile-app<span class="w"> </span>--db-path<span class="w"> </span>/mnt/fast/cgc
+cgc<span class="w"> </span>context<span class="w"> </span>create<span class="w"> </span>fast-app<span class="w"> </span>--db-path<span class="w"> </span>/mnt/fast/cgc
 </code></pre></div></p>
 <h3 id="list-contexts">List Contexts</h3>
 <p>Displays active modes, registered contexts, database backend configurations, and associated repository directories:

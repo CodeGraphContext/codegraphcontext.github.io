@@ -8,6 +8,8 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/getting-started/prerequisites/">
+      
       
         <link rel="prev" href="../..">
       
@@ -612,6 +614,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../../guides/playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="../../guides/migrate-between-backends/"
           class="rw-sidebar__link ">
           Migrate Between Backends
@@ -654,6 +661,11 @@
           MCP Workflows
         </a>
         
+        <a href="../../cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="../../reference/mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -667,6 +679,11 @@
         <a href="../../reference/config/"
           class="rw-sidebar__link ">
           Configuration
+        </a>
+        
+        <a href="../../reference/config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="../../reference/troubleshooting/"
@@ -765,14 +782,14 @@
 <hr />
 <h2 id="database-backend-selection">Database Backend Selection</h2>
 <p>CGC supports multiple database engines. You only need to set up the engine that fits your requirements.</p>
-<p>Choose an embedded engine for local use or configure a server connection. <a href="../../concepts/backends/">Database Backends</a> describes all six supported identifiers, platform constraints and the actual fallback order. Install CGC with its declared dependency constraints rather than upgrading native drivers independently.</p>
+<p>Choose an embedded engine for local use or configure a server connection. <a href="../../concepts/backends/">Database Backends</a> lists the supported identifiers, platform constraints and the actual fallback order. Install CGC with its declared dependency constraints rather than upgrading native drivers independently.</p>
 <hr />
 <h2 id="development-environment-interfaces">Development Environment Interfaces</h2>
 <p>To use CodeGraphContext inside your coding workflow, ensure you have an MCP-compliant workspace interface, such as:</p>
 <ul>
 <li><strong>Cursor IDE</strong> (Native MCP Support)</li>
-<li><strong>VS Code</strong> (with the Continue or similar MCP extension)</li>
-<li><strong>Claude Desktop</strong> (Native local process or SSE support)</li>
+<li><strong>VS Code</strong> (with its configured MCP-capable agent)</li>
+<li><strong>Claude Desktop</strong> (local MCP process configuration)</li>
 <li><strong>Windsurf IDE / OpenCode</strong></li>
 </ul>
       </div>

@@ -8,6 +8,8 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/reference/mcp-operating-notes/">
+      
       
         <link rel="prev" href="../mcp-catalog/">
       
@@ -612,6 +614,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../../guides/playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="../../guides/migrate-between-backends/"
           class="rw-sidebar__link ">
           Migrate Between Backends
@@ -654,6 +661,11 @@
           MCP Workflows
         </a>
         
+        <a href="../../cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="../mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -667,6 +679,11 @@
         <a href="../config/"
           class="rw-sidebar__link ">
           Configuration
+        </a>
+        
+        <a href="../config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="../troubleshooting/"
@@ -737,6 +754,10 @@ backend name is not evidence that fallback did not occur.</p>
 </thead>
 <tbody>
 <tr>
+<td>Relate</td>
+<td>Confirm native wheel support, persistent reopen, single-writer/read-only snapshot behavior, and statement timeouts. Default on Windows and Python 3.10/3.11; see the <a href="../../guides/relate/">Relate guide</a>.</td>
+</tr>
+<tr>
 <td>Kuzu / Ladybug</td>
 <td>Real engine tests, adequate pool, property/query parity and clean reopen. Run their native test matrices in separate processes; loading both extensions in one process can collide.</td>
 </tr>
@@ -791,16 +812,20 @@ needed 2048 MiB in that environment. These are measured examples, not universal
 minimums or a backend ranking. Record source shape, pool, engine and RSS on
 failure. Prefer bounded depth and scoped queries; output limits do not limit
 native intermediate memory.</p>
-<p>Use one owner for an embedded store. Do not run independent CLI/gateway owners
-against the same native database path. Stop watching, finish jobs, drain
-sessions, and close cleanly before transferring ownership. Native corruption
+<p>Use one writer for an embedded store. Relate permits pure-read CLI snapshots
+beside its writer; each snapshot reflects committed state at open time. Kuzu
+and Ladybug require one owning process for their store. Stop watching, finish
+jobs, drain sessions, and close cleanly before transferring ownership. Native corruption
 needs preserved database/WAL evidence and engine diagnostics; do not make
 automatic deletion/reindex the only recovery path. A passing retry does not
 explain an earlier intermittent failure.</p>
-<p>Job cancellation, Python task cancellation, database transaction cancellation
-and process termination are different mechanisms. End-to-end cooperative
-cancellation and query timeout guarantees are not established for every path.
-Graceful shutdown can wait for indexing to finish; it is not forced cancellation.</p>
+<p>The core <code>JobManager.cancel_job(job_id)</code> API requests cooperative cancellation
+of full Tree-sitter/SCIP jobs. It does not add an MCP tool or HTTP cancellation
+endpoint. A running native parse, write, embedding batch, or SCIP subprocess
+finishes before the job becomes quiescent; already committed changes remain.
+Python task/future cancellation, database timeouts, and process termination are
+different mechanisms. See the <a href="https://github.com/CodeGraphContext/CodeGraphContext/blob/main/docs/INDEXING_CANCELLATION.md">cancellation contract</a>.
+Graceful shutdown can wait for work; it is not forced cancellation.</p>
 <h2 id="paths-secrets-and-graph-identity">Paths, secrets and graph identity</h2>
 <p>The top-level root guard must also apply to discovered/resolved source files
 and watch events. Intended in-root links and explicitly configured roots are

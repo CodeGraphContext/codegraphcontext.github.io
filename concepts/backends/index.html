@@ -8,6 +8,8 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/concepts/backends/">
+      
       
         <link rel="prev" href="../graph-model/">
       
@@ -612,6 +614,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../../guides/playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="../../guides/migrate-between-backends/"
           class="rw-sidebar__link ">
           Migrate Between Backends
@@ -654,6 +661,11 @@
           MCP Workflows
         </a>
         
+        <a href="../../cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="../../reference/mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -667,6 +679,11 @@
         <a href="../../reference/config/"
           class="rw-sidebar__link ">
           Configuration
+        </a>
+        
+        <a href="../../reference/config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="../../reference/troubleshooting/"
@@ -822,6 +839,33 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 </code></pre></div>
 <p>Use the appropriate authentication and transport settings for your deployment. See the <a href="../../reference/config/">Configuration Reference</a> for supported keys.</p>
 <h2 id="selection-and-fallback-order">Selection and fallback order</h2>
+<p>The default for a fresh installation or new context is:</p>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Python 3.10 / 3.11</th>
+<th>Python 3.12+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows</td>
+<td>Relate</td>
+<td>Relate</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td>Relate</td>
+<td>FalkorDB Lite</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td>Relate</td>
+<td>FalkorDB Lite</td>
+</tr>
+</tbody>
+</table>
 <ol>
 <li><code>CGC_RUNTIME_DB_TYPE</code> selects a per-invocation backend, including CLI <code>--database</code> choices.</li>
 <li><code>DEFAULT_DATABASE</code> selects the configured default (<code>cgc config db</code>).</li>
@@ -833,6 +877,7 @@ backend is configured. Existing contexts and saved backend choices retain their
 engine. A backend switch does not automatically migrate existing data; use
 <code>cgc bundle migrate</code> with explicit source and target paths.</p>
 <p>This follows <code>get_database_manager</code> in <a href="https://github.com/CodeGraphContext/CodeGraphContext/blob/main/src/codegraphcontext/core/__init__.py">the backend selector</a>. Some explicit selections can also fall back when their backend is unavailable. A requested backend name does not prove that it supplied the results: inspect startup diagnostics and <code>cgc doctor</code> when validating backend behavior.</p>
+<p>Relate reports installation or store errors without silently changing the selected backend. See its <a href="../../guides/relate/">setup, storage and concurrency guide</a> and the <a href="https://github.com/CodeGraphContext/CodeGraphContext/tree/main/benchmarks/databases">reproducible database timing suite</a> for workload comparisons.</p>
       </div>
     </main>
   </div>

@@ -8,6 +8,8 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/concepts/graph-model/">
+      
       
         <link rel="prev" href="../architecture/">
       
@@ -612,6 +614,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../../guides/playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="../../guides/migrate-between-backends/"
           class="rw-sidebar__link ">
           Migrate Between Backends
@@ -654,6 +661,11 @@
           MCP Workflows
         </a>
         
+        <a href="../../cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="../../reference/mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -667,6 +679,11 @@
         <a href="../../reference/config/"
           class="rw-sidebar__link ">
           Configuration
+        </a>
+        
+        <a href="../../reference/config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="../../reference/troubleshooting/"
@@ -722,136 +739,144 @@
       <!-- The actual markdown content -->
       <div class="rw-main-content md-typeset">
         <h1 id="the-code-graph-model">The Code Graph Model</h1>
-<p>CodeGraphContext models codebase structures as a directed, attributed <strong>Property Graph</strong>. By mapping files, modules, classes, and functions to distinct nodes, and their interactions to directed edges, the engine provides a semantic representation of your code.</p>
-<hr />
-<h2 id="1-node-types-attributes">1. Node Types &amp; Attributes</h2>
-<p>Nodes represent physical files or structural syntax declarations. Each node has a set of attribute properties.</p>
-<h3 id="structural-code-nodes">Structural Code Nodes</h3>
-<h4 id="repository"><code>Repository</code></h4>
-<p>The root node representing the indexed codebase workspace.
-- <code>path</code>: The absolute file path to the repository directory.
-- <code>name</code>: The directory name of the repository.</p>
-<h4 id="file"><code>File</code></h4>
-<p>Represents a source code file on disk.
-- <code>path</code>: The path relative to the repository root.
-- <code>language</code>: The resolved language parser type (e.g., <code>python</code>, <code>typescript</code>, <code>java</code>).
-- <code>hash</code>: SHA-256 hash of the file contents for tracking changes.</p>
-<h4 id="module"><code>Module</code></h4>
-<p>A namespace or package boundary (e.g., a Python module, Java package, Go package).
-- <code>name</code>: The full qualified import path of the module.</p>
-<h4 id="class"><code>Class</code></h4>
-<p>Object-oriented class declarations.
-- <code>name</code>: The class identifier name.
-- <code>path</code>: The relative file path containing the class.
-- <code>start_line</code> / <code>end_line</code>: The line coordinates in the source file.</p>
-<h4 id="function"><code>Function</code></h4>
-<p>Methods, functions, or subroutines.
-- <code>name</code>: The function identifier name.
-- <code>path</code>: The relative file path containing the definition.
-- <code>signature</code>: The full function parameters and return type signature (if declared).
-- <code>docstring</code>: Extracted comments and docstrings.
-- <code>complexity</code>: Computed cyclomatic complexity score.
-- <code>start_line</code> / <code>end_line</code>: Source file line coordinates.</p>
-<hr />
-<h3 id="external-integration-framework-nodes">External Integration &amp; Framework Nodes</h3>
-<h4 id="springbean-java-spring-framework"><code>SpringBean</code> (Java Spring Framework)</h4>
-<p>Java classes decorated with Spring stereotype annotations (e.g., <code>@Component</code>, <code>@Service</code>, <code>@Repository</code>, <code>@Controller</code>).
-- <code>bean_name</code>: The resolved identifier of the bean.
-- <code>scope</code>: The scope of the bean lifecycle (singleton, prototype).
-- <code>stereotype</code>: The annotation label type.</p>
-<h4 id="springendpoint-java-spring-rest"><code>SpringEndpoint</code> (Java Spring REST)</h4>
-<p>HTTP REST controller mappings (e.g., <code>@GetMapping</code>, <code>@PostMapping</code>).
-- <code>path</code>: The mapped HTTP endpoint URI pattern.
-- <code>method</code>: The HTTP method (GET, POST, PUT, DELETE).
-- <code>controller_class</code>: The class containing the handler definition.</p>
-<h4 id="dbtable-datasource-schemas"><code>DbTable</code> (Datasource Schemas)</h4>
-<p>Database tables imported from SQL schemas.
-- <code>name</code>: Table identifier name.
-- <code>schema</code>: The parent database schema/catalog name.</p>
-<h4 id="dbcolumn-datasource-schemas"><code>DbColumn</code> (Datasource Schemas)</h4>
-<p>Columns inside a database table.
-- <code>name</code>: Column name.
-- <code>data_type</code>: SQL data type declaration.
-- <code>is_primary_key</code> / <code>is_foreign_key</code>: Boolean constraints.</p>
-<h4 id="rediskeypattern-nosql-schemas"><code>RedisKeyPattern</code> (NoSQL Schemas)</h4>
-<p>Patterns representing keys in Redis cache databases.
-- <code>pattern</code>: The key naming pattern (e.g., <code>user:{id}:profile</code>).
-- <code>data_type</code>: Redis data structure (string, hash, list, set).</p>
-<hr />
-<h2 id="2-directed-relationship-edges">2. Directed Relationship Edges</h2>
-<p>Edges represent structural nesting, import linkages, or execution calls.</p>
+<p>CGC stores a directed property graph. The indexing writers and embedded schema define its labels, properties, and relationships. Language-specific parsers populate different subsets; a declared label does not mean every language emits it.</p>
+<h2 id="code-nodes">Code nodes</h2>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">Edge Type</th>
-<th style="text-align: left;">Source Node</th>
-<th style="text-align: left;">Target Node</th>
-<th style="text-align: left;">Semantics / Description</th>
+<th>Label</th>
+<th>Meaning</th>
+<th>Common stored properties</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong><code>CONTAINS</code></strong></td>
-<td style="text-align: left;"><code>Repository</code> / <code>File</code> / <code>Class</code></td>
-<td style="text-align: left;"><code>File</code> / <code>Class</code> / <code>Function</code></td>
-<td style="text-align: left;">Models physical nesting and scope containment (e.g., File contains Function).</td>
+<td><code>Repository</code></td>
+<td>Indexed source root</td>
+<td><code>path</code> (absolute), <code>name</code>, <code>is_dependency</code>, <code>indexed_at</code>, <code>commit_hash</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong><code>IMPORTS</code></strong></td>
-<td style="text-align: left;"><code>File</code></td>
-<td style="text-align: left;"><code>Module</code> / <code>File</code></td>
-<td style="text-align: left;">Models dependency import linkages (e.g., <code>import os</code> or <code>from models import User</code>).</td>
+<td><code>Directory</code></td>
+<td>Directory in the source tree</td>
+<td><code>path</code> (absolute), <code>name</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong><code>CALLS</code></strong></td>
-<td style="text-align: left;"><code>Function</code></td>
-<td style="text-align: left;"><code>Function</code></td>
-<td style="text-align: left;">Models execution paths: the source function invokes the target function.</td>
+<td><code>File</code></td>
+<td>Indexed source file</td>
+<td><code>path</code> (absolute), <code>relative_path</code>, <code>name</code>, <code>language</code>, <code>package_name</code>, <code>is_dependency</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong><code>INHERITS</code></strong></td>
-<td style="text-align: left;"><code>Class</code></td>
-<td style="text-align: left;"><code>Class</code></td>
-<td style="text-align: left;">Models object inheritance hierarchy (superclass links).</td>
+<td><code>Module</code></td>
+<td>Import namespace or module specifier</td>
+<td><code>name</code>, <code>lang</code>, <code>full_import_name</code>, <code>path</code> when available</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong><code>IMPLEMENTS</code></strong></td>
-<td style="text-align: left;"><code>Class</code></td>
-<td style="text-align: left;"><code>Class</code></td>
-<td style="text-align: left;">Models implementation of interfaces or abstract classes.</td>
+<td><code>Function</code></td>
+<td>Function, method, or language-specific callable</td>
+<td><code>name</code>, <code>path</code>, <code>line_number</code>, <code>end_line</code>, <code>occurrence_index</code>, <code>lang</code>, <code>cyclomatic_complexity</code>, <code>args</code>, <code>arg_types</code>, <code>decorators</code>, <code>source</code>, <code>docstring</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong><code>MAPS_TO</code></strong></td>
-<td style="text-align: left;"><code>SpringEndpoint</code></td>
-<td style="text-align: left;"><code>Function</code></td>
-<td style="text-align: left;">Links a REST endpoint URI handler to its target controller method.</td>
+<td><code>Class</code></td>
+<td>Class-like declaration</td>
+<td><code>name</code>, <code>path</code>, <code>line_number</code>, <code>end_line</code>, <code>occurrence_index</code>, <code>lang</code>, <code>decorators</code>, <code>node_type</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong><code>READS</code></strong></td>
-<td style="text-align: left;"><code>Function</code></td>
-<td style="text-align: left;"><code>DbTable</code> / <code>DbColumn</code> / <code>RedisKeyPattern</code></td>
-<td style="text-align: left;">Identifies that the function queries or fetches data from the datasource node.</td>
+<td><code>Variable</code></td>
+<td>Stored binding or assignment</td>
+<td><code>name</code>, <code>path</code>, <code>line_number</code>, <code>value</code>, <code>context</code>, <code>lang</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong><code>WRITES</code></strong></td>
-<td style="text-align: left;"><code>Function</code></td>
-<td style="text-align: left;"><code>DbTable</code> / <code>DbColumn</code> / <code>RedisKeyPattern</code></td>
-<td style="text-align: left;">Identifies that the function inserts, updates, or deletes data in the datasource node.</td>
+<td><code>Parameter</code></td>
+<td>Function parameter</td>
+<td><code>name</code>, <code>path</code>, <code>function_line_number</code></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="3-polyglot-schema-example">3. Polyglot Schema Example</h2>
-<p>Below is a conceptual schema illustrating how a Java Spring Controller is parsed, linking REST requests down to database tables:</p>
-<pre class="mermaid"><code>graph TD
-    rep[Repository] --&gt;|CONTAINS| file[UserController.java]
-    file --&gt;|CONTAINS| cls[UserController Class]
-    cls --&gt;|CONTAINS| fn[getUserDetails Method]
-
-    endpoint[SpringEndpoint: GET /users/profile] --&gt;|MAPS_TO| fn
-    fn --&gt;|CALLS| repo_fn[UserRepository.findById Method]
-    repo_fn --&gt;|READS| table[DbTable: users]
-    table --&gt;|CONTAINS| col[DbColumn: user_id]</code></pre>
+<p>Other language-specific labels include <code>Trait</code>, <code>Interface</code>, <code>Macro</code>, <code>Struct</code>, <code>Enum</code>, <code>EnumMember</code>, <code>Union</code>, <code>Record</code>, <code>Property</code>, <code>Annotation</code>, <code>Mixin</code>, <code>Extension</code>, and <code>Object</code>. External references can use <code>ExternalClass</code>.</p>
+<p>Use <strong><code>line_number</code></strong>, <strong><code>lang</code></strong>, and <strong><code>cyclomatic_complexity</code></strong> when querying function nodes. <code>File</code> uses <code>language</code>. These are different properties; <code>start_line</code>, <code>language</code> on a function, or <code>complexity</code> are not substitutes. Source and optional properties may be absent or empty, depending on indexing settings and language coverage.</p>
+<p>File identity is its absolute <code>path</code>. Function and class identity includes <code>(name, path, line_number, occurrence_index)</code>, so distinct declarations on one line can remain separate. Embedded engines derive a <code>uid</code> for positional entities. These IDs can change when source files move or lines are inserted.</p>
+<h2 id="relationships">Relationships</h2>
+<table>
+<thead>
+<tr>
+<th>Relationship</th>
+<th>Typical direction</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CONTAINS</code></td>
+<td>Repository → Directory/File; File/Class → declaration</td>
+<td>Physical or lexical containment</td>
+</tr>
+<tr>
+<td><code>IMPORTS</code></td>
+<td>File → Module</td>
+<td>Import recorded from the importing source file</td>
+</tr>
+<tr>
+<td><code>CALLS</code></td>
+<td>Callable → resolved target</td>
+<td>Resolved invocation, with call-site metadata</td>
+</tr>
+<tr>
+<td><code>HEURISTIC_CALLS</code></td>
+<td>Callable → inferred target</td>
+<td>Lower-confidence inference where emitted</td>
+</tr>
+<tr>
+<td><code>INHERITS</code></td>
+<td>Class-like declaration → base</td>
+<td>Inheritance</td>
+</tr>
+<tr>
+<td><code>IMPLEMENTS</code>, <code>INCLUDES</code>, <code>EMBEDS</code></td>
+<td>Declaration → related type</td>
+<td>Interfaces, mixins, or composition, depending on language</td>
+</tr>
+<tr>
+<td><code>HAS_PARAMETER</code></td>
+<td>Function → Parameter</td>
+<td>Parameter membership</td>
+</tr>
+<tr>
+<td><code>DECORATED_BY</code></td>
+<td>Declaration → annotation/decorator target</td>
+<td>Resolved decoration, where supported</td>
+</tr>
+<tr>
+<td><code>PARTIAL_OF</code>, <code>PART_OF</code>, <code>METACLASS</code>, <code>COMPANION_OF</code></td>
+<td>Language-specific declaration pairs</td>
+<td>Partial declarations and structural relationships</td>
+</tr>
+</tbody>
+</table>
+<p><code>IMPORTS</code> is primarily <strong>File → Module</strong>, not a general File → File dependency graph. Import edges are keyed by <code>line_number</code> and <code>imported_name</code> and can store <code>alias</code>, <code>full_import_name</code>, and <code>lang</code>. A recursive <code>(:File)-[:IMPORTS*]-&gt;(:File)</code> query therefore does not describe the normal import model.</p>
+<h2 id="framework-build-and-datasource-metadata">Framework, build, and datasource metadata</h2>
+<p>Spring beans and HTTP endpoints are properties on normal <code>Class</code> and <code>Function</code> nodes: for example, <code>spring_stereotype</code>, <code>request_mapping_prefix</code>, <code>http_method</code>, and <code>http_path</code>. They are not separate <code>SpringBean</code> or <code>SpringEndpoint</code> node labels. Framework passes can add <code>INJECTS</code>, <code>PROVIDES_BEAN</code>, and <code>EXPOSES_ENDPOINT</code> relationships.</p>
+<p>Build metadata uses <code>MavenModule</code>, <code>GradleModule</code>, and <code>ExternalLibrary</code>, with relationships such as <code>MODULE_DEPENDS_ON</code>, <code>USES_LIBRARY</code>, <code>CHILD_MODULE</code>, and <code>FILE_BELONGS_TO</code>.</p>
+<p>Datasource ingestion writes <code>Datasource</code>, <code>DbTable</code>, <code>DbColumn</code>, and <code>RedisKeyPattern</code> nodes. Tables connect to columns through <strong><code>HAS_COLUMN</code></strong>, and storage entities connect to their datasource through <strong><code>STORED_IN</code></strong>. Supported Java ORM and query extraction can add Class → DbTable <code>MAPS_TO</code> and Function → DbTable <code>READS</code>/<code>WRITES</code> edges. Ingesting a live schema alone does not infer all code-to-storage relationships. See the <a href="../../guides/datasource-indexing/">datasource guide</a>.</p>
+<h2 id="query-examples">Query examples</h2>
+<div class="highlight"><pre><span></span><code><span class="k">MATCH</span><span class="w"> </span><span class="p">(</span><span class="n">caller</span><span class="p">:</span><span class="n">Function</span><span class="p">)</span><span class="o">-[</span><span class="p">:</span><span class="n">CALLS</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">callee</span><span class="p">:</span><span class="n">Function</span><span class="p">)</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">callee</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">'calculate_total'</span>
+<span class="k">RETURN</span><span class="w"> </span><span class="n">caller</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">caller</span><span class="p">.</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="n">caller</span><span class="p">.</span><span class="n">line_number</span>
+<span class="k">LIMIT</span><span class="w"> </span><span class="m">20</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="k">MATCH</span><span class="w"> </span><span class="p">(</span><span class="n">f</span><span class="p">:</span><span class="n">Function</span><span class="p">)</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">cyclomatic_complexity</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="m">10</span>
+<span class="k">RETURN</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">cyclomatic_complexity</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">cyclomatic_complexity</span><span class="w"> </span><span class="k">DESC</span>
+<span class="k">LIMIT</span><span class="w"> </span><span class="m">20</span>
+</code></pre></div>
+<pre class="mermaid"><code>flowchart TD
+    file["File"] --&gt;|CONTAINS| fn["Function"]
+    file --&gt;|IMPORTS| mod["Module"]
+    fn --&gt;|CALLS| callee["Function"]
+    fn --&gt;|READS| table["DbTable"]
+    table --&gt;|HAS_COLUMN| col["DbColumn"]</code></pre>
+<p>The storage relationship in this example requires a supported datasource mapping. It is not emitted for every function.</p>
+<p>For implementation details, see the <a href="https://github.com/CodeGraphContext/CodeGraphContext/blob/main/src/codegraphcontext/tools/indexing/schema_contract.py">semantic contract</a>, <a href="https://github.com/CodeGraphContext/CodeGraphContext/blob/main/src/codegraphcontext/core/embedded_schema.py">embedded schema</a>, and <a href="https://github.com/CodeGraphContext/CodeGraphContext/blob/main/src/codegraphcontext/tools/indexing/persistence/writer.py">persistence writers</a>. Backend query dialects and property support vary; see <a href="../../reference/mcp-operating-notes/">operating notes</a>.</p>
       </div>
     </main>
   </div>

@@ -8,6 +8,8 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/reference/cli/">
+      
       
         <link rel="prev" href="../../guides/onboarding-codebase/">
       
@@ -612,6 +614,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../../guides/playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="../../guides/migrate-between-backends/"
           class="rw-sidebar__link ">
           Migrate Between Backends
@@ -654,6 +661,11 @@
           MCP Workflows
         </a>
         
+        <a href="../../cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="../mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -667,6 +679,11 @@
         <a href="../config/"
           class="rw-sidebar__link ">
           Configuration
+        </a>
+        
+        <a href="../config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="../troubleshooting/"
@@ -726,7 +743,7 @@
 <p>Run <code>cgc --help</code> or <code>cgc help</code> for the live command tree on your installed version.</p>
 <hr />
 <h2 id="global-options">Global Options</h2>
-<p>These flags apply to most subcommands:</p>
+<p>Root options precede the command, for example <code>cgc --database ladybugdb --db-path /data/cgc index .</code>. Command-specific options follow the subcommand. <code>--context</code> is a command option on commands that support it, not a root option.</p>
 <table>
 <thead>
 <tr>
@@ -739,17 +756,12 @@
 <tr>
 <td style="text-align: left;"><code>--database</code></td>
 <td style="text-align: left;"><code>--db</code>, <code>-db</code></td>
-<td style="text-align: left;">Override the active backend for this invocation (<code>neo4j</code>, <code>falkordb</code>, <code>falkordb-remote</code>, <code>kuzudb</code>, <code>nornic</code>, <code>ladybugdb</code>).</td>
+<td style="text-align: left;">Override the active backend for this invocation (<code>relate</code>, <code>neo4j</code>, <code>falkordb</code>, <code>falkordb-remote</code>, <code>kuzudb</code>, <code>nornic</code>, <code>ladybugdb</code>).</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--db-path</code></td>
-<td style="text-align: left;"></td>
+<td style="text-align: left;"><code>--path</code></td>
 <td style="text-align: left;">Override the on-disk storage directory for embedded engines.</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>--context</code></td>
-<td style="text-align: left;"><code>-c</code></td>
-<td style="text-align: left;">Target a named context workspace.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>--visual</code></td>
@@ -785,7 +797,12 @@
 <tr>
 <td style="text-align: left;"><strong><code>index</code></strong></td>
 <td style="text-align: left;"><code>cgc index [PATH] [--force] [--summarize]</code></td>
-<td style="text-align: left;">Shortcut: <code>cgc i</code>. Incremental by default; <code>--force</code> rebuilds from scratch; <code>--summarize</code> displays a summary after indexing.</td>
+<td style="text-align: left;">Shortcut: <code>cgc i</code>. Can skip a complete existing index by file count; <code>--force</code> deletes and rebuilds it. <code>--summarize</code> adds a Python-file count/line summary; <code>--no-progress</code> disables live rendering.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>update</code></strong></td>
+<td style="text-align: left;"><code>cgc update [PATH] [--quiet]</code></td>
+<td style="text-align: left;">Rebuilds an existing repository index; used by installed Git hooks.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>clean</code></strong></td>
@@ -794,7 +811,7 @@
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>stats</code></strong></td>
-<td style="text-align: left;"><code>cgc stats</code></td>
+<td style="text-align: left;"><code>cgc stats [PATH]</code></td>
 <td style="text-align: left;">Repository and node counts for the active context.</td>
 </tr>
 <tr>
@@ -845,8 +862,8 @@ in a later release.</p>
 <td style="text-align: left;">Search by symbol name. Options: <code>--type function\|class\|file\|module</code>, <code>--fuzzy</code> / <code>--no-fuzzy</code>.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>find pattern &lt;regex&gt;</code></td>
-<td style="text-align: left;">Regex search across indexed source.</td>
+<td style="text-align: left;"><code>find pattern &lt;text&gt;</code></td>
+<td style="text-align: left;">Substring matching of indexed names; <code>--case-sensitive</code> enables case-sensitive matching.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>find type &lt;node_type&gt;</code></td>
@@ -903,8 +920,8 @@ in a later release.</p>
 <td style="text-align: left;">Class inheritance tree.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>analyze complexity &lt;function&gt;</code></td>
-<td style="text-align: left;">Cyclomatic complexity for one function.</td>
+<td style="text-align: left;"><code>analyze complexity [function-or-file]</code></td>
+<td style="text-align: left;">Stored complexity scores; <code>--threshold</code>, <code>--format text\|json\|csv</code>, and <code>--fail-on-violations</code> support CI gates.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>analyze dead-code</code></td>
@@ -916,7 +933,7 @@ in a later release.</p>
 </tr>
 <tr>
 <td style="text-align: left;"><code>analyze variable &lt;name&gt;</code></td>
-<td style="text-align: left;">Variable scope and modification sites.</td>
+<td style="text-align: left;">Stored variable bindings and containing scopes; not general dataflow or write-site analysis.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>analyze kotlin-call-audit</code></td>
@@ -934,11 +951,12 @@ cgc<span class="w"> </span>query<span class="w"> </span><span class="s2">"MATCH 
 <p><code>cgc cypher</code> still works as a hidden alias but prints a deprecation warning—prefer <code>cgc query</code>.</p>
 <h4 id="report"><code>report</code></h4>
 <p>Generate <code>CGC_REPORT.md</code> with god-node, complexity, and coupling metrics.</p>
-<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>report<span class="w"> </span><span class="o">[</span>--java<span class="o">]</span>
+<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>report<span class="w"> </span>--repo<span class="w"> </span>/path/to/project<span class="w"> </span>--output<span class="w"> </span>CGC_REPORT.md
+cgc<span class="w"> </span>report<span class="w"> </span>--java
 </code></pre></div>
 <h4 id="visualize"><code>visualize</code></h4>
 <p>Launch the React force-directed graph UI (shortcut: <code>cgc v</code>).</p>
-<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>visualize<span class="w"> </span><span class="o">[</span>--repo<span class="w"> </span>&lt;path&gt;<span class="o">]</span><span class="w"> </span><span class="o">[</span>--port<span class="w"> </span><span class="m">8000</span><span class="o">]</span>
+<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>visualize<span class="w"> </span><span class="o">[</span>--repo<span class="w"> </span>PATH<span class="o">]</span><span class="w"> </span><span class="o">[</span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="o">]</span><span class="w"> </span><span class="o">[</span>--port<span class="w"> </span><span class="m">8000</span><span class="o">]</span>
 </code></pre></div>
 <hr />
 <h2 id="context-workspaces-context">Context Workspaces (<code>context</code>)</h2>
@@ -956,7 +974,7 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 cgc<span class="w"> </span>config<span class="w"> </span>db<span class="w"> </span>&lt;backend&gt;
 cgc<span class="w"> </span>config<span class="w"> </span>reset
 </code></pre></div>
-<p>Valid backends: <code>kuzudb</code>, <code>ladybugdb</code>, <code>falkordb</code>, <code>falkordb-remote</code>, <code>neo4j</code>, <code>nornic</code>. See <a href="../config/">Configuration Reference</a>.</p>
+<p>Valid backends: <code>relate</code>, <code>kuzudb</code>, <code>ladybugdb</code>, <code>falkordb</code>, <code>falkordb-remote</code>, <code>neo4j</code>, <code>nornic</code>. See <a href="../config/">Configuration Reference</a>.</p>
 <hr />
 <h2 id="mcp-neo4j-setup">MCP &amp; Neo4j Setup</h2>
 <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>mcp<span class="w"> </span>setup<span class="w">          </span><span class="c1"># Interactive IDE wizard (shortcut: cgc m)</span>
@@ -970,12 +988,17 @@ cgc<span class="w"> </span>neo4j<span class="w"> </span>setup<span class="w">   
 <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>bundle<span class="w"> </span><span class="nb">export</span><span class="w"> </span>&lt;output.cgc&gt;<span class="w"> </span><span class="o">[</span>--repo<span class="w"> </span>PATH<span class="o">]</span><span class="w"> </span><span class="o">[</span>--no-stats<span class="o">]</span><span class="w"> </span><span class="o">[</span>--context<span class="w"> </span>NAME<span class="o">]</span>
 cgc<span class="w"> </span>bundle<span class="w"> </span>import<span class="w"> </span>&lt;file.cgc&gt;<span class="w"> </span><span class="o">[</span>--clear<span class="o">]</span><span class="w"> </span><span class="o">[</span>--yes<span class="p">|</span>-y<span class="o">]</span><span class="w"> </span><span class="o">[</span>--context<span class="w"> </span>NAME<span class="o">]</span>
 cgc<span class="w"> </span>bundle<span class="w"> </span>load<span class="w"> </span>&lt;name&gt;<span class="w"> </span><span class="o">[</span>--clear<span class="o">]</span><span class="w"> </span><span class="o">[</span>--yes<span class="p">|</span>-y<span class="o">]</span>
+cgc<span class="w"> </span>bundle<span class="w"> </span>inspect<span class="w"> </span>&lt;file.cgc&gt;<span class="w"> </span><span class="o">[</span>--json<span class="o">]</span>
+cgc<span class="w"> </span>bundle<span class="w"> </span>verify<span class="w"> </span>&lt;file.cgc&gt;
+cgc<span class="w"> </span>bundle<span class="w"> </span>diff<span class="w"> </span>&lt;before.cgc&gt;<span class="w"> </span>&lt;after.cgc&gt;<span class="w"> </span><span class="o">[</span>--json<span class="o">]</span>
+cgc<span class="w"> </span>bundle<span class="w"> </span>merge<span class="w"> </span>&lt;first.cgc&gt;<span class="w"> </span>&lt;second.cgc&gt;<span class="w"> </span>--output<span class="w"> </span>combined.cgc
 cgc<span class="w"> </span>bundle<span class="w"> </span>migrate<span class="w"> </span>&lt;checkpoint.cgc&gt;<span class="w"> </span>--from<span class="w"> </span>BACKEND<span class="w"> </span>--to<span class="w"> </span>BACKEND<span class="w"> </span><span class="o">[</span>--source-path<span class="w"> </span>PATH<span class="o">]</span><span class="w"> </span><span class="o">[</span>--target-path<span class="w"> </span>PATH<span class="o">]</span>
 
 <span class="c1"># Shortcuts</span>
 cgc<span class="w"> </span><span class="nb">export</span><span class="w"> </span>my-project.cgc<span class="w"> </span>--repo<span class="w"> </span>/path/to/project
 cgc<span class="w"> </span>load<span class="w"> </span>numpy
 </code></pre></div>
+<p>Export supports <code>--sign-key</code>, <code>--encrypt-password</code>, and <code>--exclude-labels</code>. Inspect, verify, and import accept matching password/verification options. See the <a href="../../guides/bundles/">bundle guide</a>.</p>
 <p>Use <code>--yes</code> / <code>-y</code> with <code>--clear</code> to skip the destructive-import confirmation (required in CI/non-interactive shells).</p>
 <p><code>bundle migrate</code> copies the entire indexed graph into an empty target and retains
 the export checkpoint. Embedded endpoints require explicit paths. Use
@@ -991,11 +1014,11 @@ cgc<span class="w"> </span>registry<span class="w"> </span>request<span class="w
 </code></pre></div>
 <hr />
 <h2 id="real-time-watchers">Real-Time Watchers</h2>
-<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>watch<span class="w"> </span><span class="o">[</span>PATH<span class="o">]</span><span class="w">          </span><span class="c1"># Shortcut: cgc w</span>
+<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>watch<span class="w"> </span><span class="o">[</span>PATH<span class="o">]</span><span class="w"> </span><span class="o">[</span>--sync-on-start<span class="o">]</span><span class="w"> </span><span class="o">[</span>--poll<span class="o">]</span><span class="w">   </span><span class="c1"># Shortcut: cgc w</span>
 <span class="c1"># Press Ctrl+C in this terminal to stop.</span>
 </code></pre></div>
 <p><code>cgc watch</code> runs in the foreground. <code>cgc unwatch</code> and <code>cgc watching</code> cannot reach another process's watcher and currently exit with an unsupported-operation error. For MCP-owned watchers, use <code>unwatch_directory</code> and <code>list_watched_paths</code> on the same running server.</p>
-<p>With <code>--sync-on-start</code>, watchers reconcile the graph with the filesystem (add missing files, remove deleted paths) before monitoring changes. This is off by default.</p>
+<p>Use <code>--poll</code> (or <code>CGC_WATCH_POLLING=1</code>) for Docker bind mounts/network filesystems without native events. With <code>--sync-on-start</code>, watchers reconcile the graph with the filesystem (add missing files, remove deleted paths) before monitoring changes. This is off by default.</p>
 <hr />
 <h2 id="git-hooks-hook">Git Hooks (<code>hook</code>)</h2>
 <p>Keep the graph in sync on commit:</p>
@@ -1005,7 +1028,8 @@ cgc<span class="w"> </span>hook<span class="w"> </span>status<span class="w"> </
 </code></pre></div>
 <hr />
 <h2 id="http-api-gateway-api">HTTP API Gateway (<code>api</code>)</h2>
-<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>api<span class="w"> </span>start<span class="w"> </span><span class="o">[</span>--host<span class="w"> </span><span class="m">0</span>.0.0.0<span class="o">]</span><span class="w"> </span><span class="o">[</span>--port<span class="w"> </span><span class="m">8000</span><span class="o">]</span><span class="w"> </span><span class="o">[</span>--reload<span class="o">]</span>
+<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>api<span class="w"> </span>start<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--port<span class="w"> </span><span class="m">8080</span>
+<span class="c1"># Defaults: --host 0.0.0.0, --port 8000; --reload is for development.</span>
 </code></pre></div>
 <p>Exposes REST endpoints under <code>/api/v1</code> and a liveness probe at <code>GET /health</code>. See <a href="../api/">HTTP API Reference</a>.</p>
 <hr />
@@ -1056,11 +1080,11 @@ cgc<span class="w"> </span>datasource<span class="w"> </span>redis
 </tr>
 <tr>
 <td style="text-align: left;"><code>cgc m</code></td>
-<td style="text-align: left;"><code>cgc mcp</code></td>
+<td style="text-align: left;"><code>cgc mcp setup</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>cgc n</code></td>
-<td style="text-align: left;"><code>cgc neo4j</code></td>
+<td style="text-align: left;"><code>cgc neo4j setup</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>cgc export</code></td>
@@ -1072,6 +1096,20 @@ cgc<span class="w"> </span>datasource<span class="w"> </span>redis
 </tr>
 </tbody>
 </table>
+<h2 id="diagram-export">Diagram export</h2>
+<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>diagram<span class="w"> </span>.<span class="w"> </span>--format<span class="w"> </span>mermaid<span class="w"> </span>--level<span class="w"> </span>file<span class="w"> </span>--output<span class="w"> </span>architecture.mmd
+cgc<span class="w"> </span>diagram<span class="w"> </span>.<span class="w"> </span>--format<span class="w"> </span>dot<span class="w"> </span>--level<span class="w"> </span>call<span class="w"> </span>--limit<span class="w"> </span><span class="m">100</span><span class="w"> </span>--output<span class="w"> </span>calls.dot
+</code></pre></div>
+<p>File-level diagrams show File → Module import relationships. Call-level diagrams use stored function calls. The edge limit is reported when output is truncated.</p>
+<h2 id="architectural-simulation">Architectural simulation</h2>
+<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>simulate<span class="w"> </span>metrics<span class="w"> </span>/path/to/project
+cgc<span class="w"> </span>simulate<span class="w"> </span>run<span class="w"> </span>changes.json<span class="w"> </span>/path/to/project
+cgc<span class="w"> </span>simulate<span class="w"> </span>compare<span class="w"> </span>changes.json<span class="w"> </span>/path/to/project
+cgc<span class="w"> </span>simulate<span class="w"> </span>timeline<span class="w"> </span>/path/to/project<span class="w"> </span>--commits<span class="w"> </span><span class="m">10</span>
+</code></pre></div>
+<p>Simulations operate on in-memory graph copies and implementation-defined metrics. Inspect mutation match/change counts; timeline analysis requires Git history. Run <code>cgc simulate &lt;subcommand&gt; --help</code> for configuration details.</p>
+<h2 id="custom-prompt-files">Custom prompt files</h2>
+<p>Use <code>cgc prompt add --help</code>, <code>cgc prompt list</code>, and <code>cgc prompt remove --help</code> to manage custom LLM prompt files. These settings are separate from MCP tool schemas and client configuration.</p>
       </div>
     </main>
   </div>

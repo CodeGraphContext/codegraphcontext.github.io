@@ -8,6 +8,8 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/reference/api/">
+      
       
         <link rel="prev" href="../cli/">
       
@@ -612,6 +614,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../../guides/playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="../../guides/migrate-between-backends/"
           class="rw-sidebar__link ">
           Migrate Between Backends
@@ -654,6 +661,11 @@
           MCP Workflows
         </a>
         
+        <a href="../../cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="../mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -667,6 +679,11 @@
         <a href="../config/"
           class="rw-sidebar__link ">
           Configuration
+        </a>
+        
+        <a href="../config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="../troubleshooting/"
@@ -722,151 +739,113 @@
       <!-- The actual markdown content -->
       <div class="rw-main-content md-typeset">
         <h1 id="http-api-reference">HTTP API Reference</h1>
-<p>CodeGraphContext ships a <strong>CGC Gateway</strong> HTTP server for ChatGPT Actions, Claude connectors, and custom web frontends. It wraps the same MCP tool surface exposed by <code>cgc mcp start</code>.</p>
-<hr />
-<h2 id="starting-the-server">Starting the Server</h2>
-<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>api<span class="w"> </span>start
-cgc<span class="w"> </span>api<span class="w"> </span>start<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--port<span class="w"> </span><span class="m">8080</span>
-cgc<span class="w"> </span>api<span class="w"> </span>start<span class="w"> </span>--reload<span class="w">   </span><span class="c1"># development only</span>
+<p>The CGC Gateway exposes the Python MCP tool surface over HTTP and a REST bridge. It is separate from the local visualization server and the website's hosted serverless APIs.</p>
+<h2 id="start-and-configure">Start and configure</h2>
+<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>api<span class="w"> </span>start<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--port<span class="w"> </span><span class="m">8080</span>
 </code></pre></div>
-<p>The server loads credentials from the same configuration chain as the CLI (<code>~/.codegraphcontext/.env</code>, context resolution, etc.).</p>
-<hr />
+<p>The CLI defaults to host <code>0.0.0.0</code>, port <code>8000</code>; pass an explicit loopback host for a local-only service. <code>--reload</code> enables development reload. The gateway loads the CLI configuration/context chain and opens its database when the shared tool server is needed.</p>
+<p><code>CGC_API_KEY</code> enables API-key authentication for the tool endpoints and both MCP HTTP transports. Clients send either <code>Authorization: Bearer &lt;key&gt;</code> or <code>X-API-Key</code>. With an empty key, authentication is disabled. <code>/health</code> remains an unauthenticated liveness check.</p>
+<p>MCP HTTP transports validate browser Origin headers against local origins by default. Configure additional allowed origins with <code>CGC_MCP_ALLOWED_ORIGINS</code>, and opt into Host checking with <code>CGC_MCP_ALLOWED_HOSTS</code>. These are comma-separated runtime environment settings. See <code>api/auth.py</code> for matching rules; CORS and API-key authentication serve different purposes.</p>
 <h2 id="endpoints">Endpoints</h2>
-<h3 id="health-status">Health &amp; Status</h3>
 <table>
 <thead>
 <tr>
-<th style="text-align: left;">Method</th>
-<th style="text-align: left;">Path</th>
-<th style="text-align: left;">Description</th>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>GET</code></td>
-<td style="text-align: left;"><code>/health</code></td>
-<td style="text-align: left;">Liveness probe. Returns <code>{"status": "ok"}</code>. Suitable for load balancers and Kubernetes.</td>
+<td><code>GET</code></td>
+<td><code>/health</code></td>
+<td>Liveness: <code>{"status":"ok"}</code>. Does not establish database readiness.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>GET</code></td>
-<td style="text-align: left;"><code>/</code></td>
-<td style="text-align: left;">Simple HTML landing page with links to OpenAPI docs.</td>
+<td><code>GET</code></td>
+<td><code>/</code></td>
+<td>Gateway landing page</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>GET</code></td>
-<td style="text-align: left;"><code>/api/v1/status</code></td>
-<td style="text-align: left;">Database connectivity and active backend name.</td>
+<td><code>GET</code></td>
+<td><code>/docs</code></td>
+<td>Interactive OpenAPI reference</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/openapi.json</code></td>
+<td>REST schema</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/status</code></td>
+<td>Connectivity and resolved context's database label; check startup diagnostics for fallback</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/tools</code></td>
+<td>Registered tools and input schemas</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/tools/call</code></td>
+<td>Invoke a tool by <code>name</code> and <code>arguments</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/index</code></td>
+<td>Submit source indexing; poll the returned job</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/query</code></td>
+<td>Execute read-only Cypher with optional named parameters</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/repositories</code></td>
+<td>Indexed repositories in the active context</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/mcp</code></td>
+<td>MCP Streamable HTTP endpoint</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/mcp/sse</code></td>
+<td>Deprecated HTTP+SSE transport</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/mcp/messages</code></td>
+<td>Deprecated SSE message ingress</td>
 </tr>
 </tbody>
 </table>
-<h3 id="mcp-streamable-http">MCP (Streamable HTTP)</h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Method</th>
-<th style="text-align: left;">Path</th>
-<th style="text-align: left;">Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><code>POST</code></td>
-<td style="text-align: left;"><code>/api/v1/mcp</code></td>
-<td style="text-align: left;">MCP endpoint (Streamable HTTP, spec 2026-07-28). Single endpoint for all MCP clients; each request is answered with a JSON response or a request-scoped SSE stream.</td>
-</tr>
-</tbody>
-</table>
-<h3 id="mcp-over-sse-deprecated">MCP-over-SSE (deprecated)</h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Method</th>
-<th style="text-align: left;">Path</th>
-<th style="text-align: left;">Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><code>GET</code></td>
-<td style="text-align: left;"><code>/api/v1/mcp/sse</code></td>
-<td style="text-align: left;">Server-Sent Events stream for MCP clients using the deprecated HTTP+SSE transport (protocol version 2024-11-05). Kept for existing client configurations; new integrations should use <code>/api/v1/mcp</code>.</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>POST</code></td>
-<td style="text-align: left;"><code>/api/v1/mcp/messages</code></td>
-<td style="text-align: left;">MCP message ingress for the deprecated SSE transport.</td>
-</tr>
-</tbody>
-</table>
-<h3 id="rest-tool-bridge">REST Tool Bridge</h3>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Method</th>
-<th style="text-align: left;">Path</th>
-<th style="text-align: left;">Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><code>GET</code></td>
-<td style="text-align: left;"><code>/api/v1/tools</code></td>
-<td style="text-align: left;">Lists registered MCP tools and schemas.</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>POST</code></td>
-<td style="text-align: left;"><code>/api/v1/tools/call</code></td>
-<td style="text-align: left;">Invokes a tool by name with JSON arguments.</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>POST</code></td>
-<td style="text-align: left;"><code>/api/v1/index</code></td>
-<td style="text-align: left;">Triggers repository indexing (background job).</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>POST</code></td>
-<td style="text-align: left;"><code>/api/v1/query</code></td>
-<td style="text-align: left;">Executes a read-only Cypher query.</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>GET</code></td>
-<td style="text-align: left;"><code>/api/v1/repositories</code></td>
-<td style="text-align: left;">Lists indexed repositories in the active context.</td>
-</tr>
-</tbody>
-</table>
-<p>Interactive OpenAPI documentation is available at <code>/docs</code> while the server is running.</p>
-<hr />
-<h2 id="example-health-check">Example: Health Check</h2>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-s<span class="w"> </span>http://localhost:8000/health
-<span class="c1"># {"status":"ok"}</span>
+<p>New MCP integrations should use <code>/api/v1/mcp</code>. This is a protocol endpoint: use an MCP client that performs initialization and sends the appropriate protocol headers. A REST <code>/tools/call</code> request body is not a complete MCP protocol exchange.</p>
+<h2 id="rest-examples">REST examples</h2>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-s<span class="w"> </span>http://127.0.0.1:8080/health
+
+<span class="c1"># When CGC_API_KEY is set in this shell and on the server:</span>
+curl<span class="w"> </span>-s<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$CGC_API_KEY</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>http://127.0.0.1:8080/api/v1/tools
+
+curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://127.0.0.1:8080/api/v1/tools/call<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$CGC_API_KEY</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"name":"find_code","arguments":{"query":"process_payment","repo_path":"/work/project"}}'</span>
+
+curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://127.0.0.1:8080/api/v1/query<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="nv">$CGC_API_KEY</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"query":"MATCH (f:Function) RETURN f.name, f.path LIMIT 10","params":{}}'</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-s<span class="w"> </span>http://localhost:8000/api/v1/status
-</code></pre></div>
-<hr />
-<h2 id="relationship-to-mcp">Relationship to MCP</h2>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Interface</th>
-<th style="text-align: left;">Transport</th>
-<th style="text-align: left;">Typical use</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><code>cgc mcp start</code></td>
-<td style="text-align: left;">stdio</td>
-<td style="text-align: left;">Cursor, Claude Desktop, VS Code</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>cgc api start</code></td>
-<td style="text-align: left;">HTTP / SSE</td>
-<td style="text-align: left;">Web apps, ChatGPT Actions, remote agents</td>
-</tr>
-</tbody>
-</table>
-<p>Both paths share the same graph database and tool implementations.</p>
+<p>The REST bridge wraps results in <code>status</code>, <code>data</code>, <code>message</code>, and/or <code>error</code>. Inspect both the wrapper and tool result; an HTTP response alone does not establish that a query or job succeeded.</p>
+<p><code>POST /api/v1/index</code> accepts a local filesystem <code>path</code> accessible to the server. The request model also exposes <code>repo_name</code>, <code>branch</code>, and <code>force</code>, but the current bridge forwards only the path to indexing; those extra fields do not select a Git branch, rename a repository, or force a rebuild. Poll jobs through <code>check_job_status</code> on <code>/api/v1/tools/call</code>.</p>
+<h2 id="ownership-and-client-integration">Ownership and client integration</h2>
+<p>The gateway owns its server's database connection. Keep competing writers from opening the same embedded store. Pure-read Relate commands can open a snapshot beside its writer; Kuzu/Ladybug stores require one owning process. On supported POSIX systems, <code>cgc list</code> and <code>cgc stats</code> can read through an authoritative local gateway with matching context, backend, path, and API-key configuration. This does not provide general write delegation. See the <a href="https://github.com/CodeGraphContext/CodeGraphContext/blob/main/docs/INTEGRATION_GUIDE.md#local-cli-reads-while-the-gateway-owns-an-embedded-database">integration guide</a>.</p>
+<p>For MCP argument schemas and workflows, see the <a href="../mcp-catalog/">generated catalog</a> and <a href="../../cookbook/">cookbook</a>. Hosted client support and authentication methods depend on that client; verify its current remote-MCP requirements before exposing the gateway.</p>
       </div>
     </main>
   </div>

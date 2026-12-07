@@ -8,6 +8,8 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/">
+      
       
       
         <link rel="next" href="getting-started/prerequisites/">
@@ -610,6 +612,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="guides/playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="guides/migrate-between-backends/"
           class="rw-sidebar__link ">
           Migrate Between Backends
@@ -652,6 +659,11 @@
           MCP Workflows
         </a>
         
+        <a href="cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="reference/mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -665,6 +677,11 @@
         <a href="reference/config/"
           class="rw-sidebar__link ">
           Configuration
+        </a>
+        
+        <a href="reference/config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="reference/troubleshooting/"
@@ -723,7 +740,7 @@
 <ul>
 <li><strong>Semantic AST Extraction</strong>: Utilizes tree-sitter for syntax analysis and SCIP (Sourcegraph Code Intelligence Protocol) for static symbol resolution across multiple directories.</li>
 <li><strong>Model Context Protocol (MCP) Integration</strong>: Built-in MCP server support allows AI models and IDE agents (Cursor, Claude, VS Code, Windsurf) to query the codebase context dynamically.</li>
-<li><strong>Pluggable Database Architecture</strong>: Relate on Windows and Python 3.10/3.11, FalkorDB Lite on Linux/macOS (Python 3.12+), KuzuDB and LadybugDB alternatives, plus configured FalkorDB Remote, Nornic, and Neo4j servers. See <a href="reference/config/#important-defaults-read-this-first">configuration defaults</a>.</li>
+<li><strong>Pluggable Database Architecture</strong>: Relate by default on Windows and Python 3.10/3.11; FalkorDB Lite on Linux/macOS with Python 3.12+; KuzuDB and LadybugDB alternatives; configured FalkorDB Remote, Nornic, and Neo4j servers. See the <a href="reference/config/#default-database-backend">default matrix and selection rules</a>.</li>
 <li><strong>Filesystem Synchronization</strong>: Integrated directory watchers monitor file updates and update the graph incrementally.</li>
 <li><strong>Portable Code Graphs</strong>: Supports exporting and importing serialized graph representations as <code>.cgc</code> bundles for offline sharing and registry integration.</li>
 </ul>
@@ -733,7 +750,7 @@
 <pre class="mermaid"><code>graph TD
     src[Source Code] --&gt; parse[Tree-sitter &amp; SCIP Ingestion]
     parse --&gt; builder[Graph Builder &amp; Linker]
-    builder --&gt; db[Graph Storage: Relate, FalkorDB, KuzuDB, LadybugDB, Neo4j, Nornic]
+    builder --&gt; db[Selected graph backend]
     db --&gt; cli[CGC CLI Client]
     db --&gt; mcp[MCP Server Gateway]
     mcp --&gt; ai[AI Assistant Interfaces]</code></pre>
@@ -747,6 +764,8 @@
 <li><strong><a href="reference/cli/">Reference Manual</a></strong>: CLI commands, <a href="reference/api/">HTTP API</a>, MCP tool schemas, and configuration variables.</li>
 <li><strong><a href="contributing/">Community Portal</a></strong>: Guidelines for contributing code, extending languages support, and the project roadmap.</li>
 </ol>
+<h2 id="project-links">Project links</h2>
+<p><a href="https://cgc.codes/">Website and playground</a> · <a href="https://github.com/CodeGraphContext/CodeGraphContext">GitHub</a> · <a href="cookbook/">MCP cookbook</a> · <a href="https://pypi.org/project/codegraphcontext/">PyPI</a></p>
       </div>
     </main>
   </div>

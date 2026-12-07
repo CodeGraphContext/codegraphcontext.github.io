@@ -8,11 +8,13 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/reference/mcp/">
+      
       
         <link rel="prev" href="../api/">
       
       
-        <link rel="next" href="../mcp-catalog/">
+        <link rel="next" href="../../cookbook/">
       
       
         
@@ -612,6 +614,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../../guides/playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="../../guides/migrate-between-backends/"
           class="rw-sidebar__link ">
           Migrate Between Backends
@@ -654,6 +661,11 @@
           MCP Workflows
         </a>
         
+        <a href="../../cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="../mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -667,6 +679,11 @@
         <a href="../config/"
           class="rw-sidebar__link ">
           Configuration
+        </a>
+        
+        <a href="../config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="../troubleshooting/"
@@ -724,9 +741,8 @@
         <h1 id="mcp-workflows-and-result-interpretation">MCP workflows and result interpretation</h1>
 <p>CodeGraphContext's MCP server is an interface to the same Python package used
 by the CLI. It accepts tool calls, schedules indexing jobs, and delegates
-parsing, graph writes and queries to shared components. It is not a CSV model
-training or forecasting service. Source repositories and portable graph
-bundles are its primary inputs.</p>
+parsing, graph writes and queries to shared components. Source repositories
+and portable graph bundles are its primary inputs.</p>
 <h2 id="discover-the-installed-contract">Discover the installed contract</h2>
 <p>Use <code>tools/list</code> on the running server. The <a href="../mcp-catalog/">generated catalog</a>
 is rebuilt from the complete source registry on every documentation build and
@@ -739,7 +755,7 @@ authoritative for its installed version and <code>disabledTools</code> configura
 lifecycle limitations.</p>
 <h2 id="index-wait-query-watch">Index, wait, query, watch</h2>
 <ol>
-<li>Start the server with <code>cgc start</code> from your workspace. Verify the actual
+<li>Start the server with <code>cgc mcp start</code> from your workspace. Verify the actual
    backend in server diagnostics; a requested engine can fall back.</li>
 <li>Discover <code>tools/list</code> and use its exact argument names.</li>
 <li>Call <code>add_code_to_graph</code> with <code>repo_path</code>. A job ID means accepted work,

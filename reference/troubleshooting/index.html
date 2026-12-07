@@ -8,8 +8,10 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/reference/troubleshooting/">
       
-        <link rel="prev" href="../config/">
+      
+        <link rel="prev" href="../config-defaults/">
       
       
         <link rel="next" href="../../contributing/">
@@ -211,7 +213,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#troubleshooting-manual" class="md-skip">
+        <a href="#troubleshooting" class="md-skip">
           Skip to content
         </a>
       
@@ -612,6 +614,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../../guides/playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="../../guides/migrate-between-backends/"
           class="rw-sidebar__link ">
           Migrate Between Backends
@@ -654,6 +661,11 @@
           MCP Workflows
         </a>
         
+        <a href="../../cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="../mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -667,6 +679,11 @@
         <a href="../config/"
           class="rw-sidebar__link ">
           Configuration
+        </a>
+        
+        <a href="../config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="./"
@@ -721,81 +738,37 @@
 
       <!-- The actual markdown content -->
       <div class="rw-main-content md-typeset">
-        <h1 id="troubleshooting-manual">Troubleshooting Manual</h1>
-<p>This guide detail procedures for identifying, diagnosing, and resolving issues when setting up or executing CodeGraphContext.</p>
-<hr />
-<h2 id="1-engine-installation-compilation-issues">1. Engine Installation &amp; Compilation Issues</h2>
-<h3 id="kuzudb-installation-errors-c-compiler-required">KuzuDB Installation Errors (C++ Compiler Required)</h3>
-<p>KuzuDB relies on a compiled C++ engine core. If <code>pip install kuzu</code> fails:
-- <strong>Reason</strong>: The pre-compiled wheel is not available for your system architecture/Python version, forcing a compile from source without build tools.
-- <strong>Resolution</strong>:
-  - <strong>Linux</strong>: Install build essentials: <code>sudo apt-get install build-essential python3-dev</code>
-  - <strong>macOS</strong>: Install developer CLI tools: <code>xcode-select --install</code>
-  - <strong>Windows</strong>: Install <a href="https://visualstudio.microsoft.com/visual-cpp-build-tools/">Visual C++ Build Tools</a> via Visual Studio Installer.</p>
-<h3 id="falkordb-lite-unix-dependencies">FalkorDB Lite Unix Dependencies</h3>
-<p>FalkorDB Lite only runs on Linux/macOS and requires <strong>Python 3.12+</strong>.
-- <strong>Reason</strong>: Underlying shared libraries are not compiled for Windows or older Python interpreter versions.
-- <strong>Resolution</strong>: Relate is included and selected by default on Windows and Python 3.10/3.11. To change an existing configured default, use <code>cgc config db relate</code>; migrate existing graphs with <code>cgc bundle migrate</code> and explicit source/target paths if needed. See the <a href="../../guides/relate/">Relate guide</a> for native wheel availability.</p>
-<hr />
-<h2 id="2-database-connection-failures">2. Database Connection Failures</h2>
-<h3 id="no-database-backend-available">"No database backend available"</h3>
+        <h1 id="troubleshooting">Troubleshooting</h1>
+<p>Start with <code>cgc version</code>, the actual backend, the failing command/tool arguments, and its complete error. The <a href="https://github.com/CodeGraphContext/CodeGraphContext/blob/main/docs/TROUBLESHOOTING.md">repository troubleshooting FAQ</a> records issue-specific fixes.</p>
+<h2 id="installation-and-backend-selection">Installation and backend selection</h2>
 <ul>
-<li><strong>Reason</strong>: CGC is looking for KuzuDB, FalkorDB, or Neo4j, but the respective Python client packages are missing from the current virtual environment.</li>
-<li><strong>Resolution</strong>: Verify package installations:
-  <div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>kuzu<span class="w"> </span>neo4j<span class="w"> </span>falkordb
-</code></pre></div></li>
+<li><strong><code>cgc</code> is not found:</strong> check the active environment and scripts directory. Use <code>command -v cgc</code> on Unix or <code>where cgc</code> in Windows Command Prompt. An IDE may need the absolute executable path.</li>
+<li><strong>Native driver missing:</strong> reinstall CGC with its declared dependency constraints. Kuzu is excluded on macOS/Windows with Python 3.14+; use a supported environment or available LadybugDB rather than assuming a local C++ build is required.</li>
+<li><strong>FalkorDB Lite unavailable:</strong> it requires Unix and Python 3.12+. A requested engine can fall back to KuzuDB, LadybugDB, or configured servers. Inspect startup diagnostics and <code>cgc doctor</code>.</li>
+<li><strong>Relate default or native driver missing:</strong> Relate is included and selected on Windows and Python 3.10/3.11. On Linux/macOS with Python 3.12+, install <code>pip install 'codegraphcontext[relate]'</code> before explicitly selecting it. If the native library or store fails to open, CGC reports the error without changing engines. Check the <a href="../../guides/relate/">Relate guide</a> for wheel availability and <code>RELATE_PATH</code>. Existing saved KuzuDB contexts keep their backend; use <a href="../../guides/migrate-between-backends/">bundle migration</a> to move their data.</li>
+<li><strong>No backend available:</strong> check installed drivers, compatible native libraries, and configured server credentials. See <a href="../../concepts/backends/">backend setup</a>.</li>
+<li><strong>Connection refused or authentication failed:</strong> confirm the selected server is running and its URI, port, user, password, and TLS settings match. Use <code>NEO4J_USERNAME</code>, not <code>NEO4J_USER</code>.</li>
 </ul>
-<h3 id="neo4j-connection-refused-auth-failures">Neo4j Connection Refused / Auth Failures</h3>
+<h2 id="embedded-store-locks-and-memory">Embedded-store locks and memory</h2>
+<p>A running MCP server, gateway, or watcher can own the database. Stop the writer cleanly before opening a competing writer, or query through its interface. Pure-read Relate commands can open a snapshot beside its single writer; Kuzu/Ladybug stores require one owning process. Supported POSIX <code>list</code>/<code>stats</code> commands can delegate to a matching local gateway; other commands do not gain general write delegation.</p>
+<p><code>CGC_EMBEDDED_BUFFER_POOL_MB</code> defaults to <code>4096</code> MiB for Kuzu/Ladybug. It controls the native buffer pool, not total process memory. For memory failures, record the engine version, pool, repository shape, and failing query; bound traversal depth and avoid assuming an output limit bounds native memory. See <a href="../mcp-operating-notes/#memory-response-limits-and-ownership">operating notes</a>.</p>
+<h2 id="indexing-and-watchers">Indexing and watchers</h2>
 <ul>
-<li><strong>Reason</strong>: Connection parameters in configuration do not match your running Neo4j Instance.</li>
-<li><strong>Resolution</strong>: Run <code>cgc config show</code> to check host bindings and credentials. Verify that the Neo4j instance is up and accepting TCP connections (e.g., using <code>telnet localhost 7687</code> or via Docker logs).</li>
+<li><strong>“Already indexed … Skipping”:</strong> the CLI's skip guard uses discovered/indexed file counts. Use <code>cgc update .</code> or <code>cgc index . --force</code> to rebuild changed source, or keep a watcher running.</li>
+<li><strong>Missing files or slow indexing:</strong> inspect discovery exclusions, <code>.gitignore</code>, <code>.cgcignore</code>, <code>MAX_FILE_SIZE_MB</code>, hidden/test settings, and the reported phase timings.</li>
+<li><strong>No watcher updates:</strong> run it in the foreground, allow for debounce, and check the watched path and ignore rules. Use <code>--sync-on-start</code> for changes made while stopped and <code>--poll</code> for Docker/network mounts without native events. A separate <code>cgc unwatch</code> process cannot stop it; press Ctrl+C in its terminal.</li>
+<li><strong>SCIP setup failures:</strong> verify the external language indexer and build configuration. C/C++ require <code>compile_commands.json</code>; <code>cgc setup-scip</code> reports availability and installation hints.</li>
+<li><strong>First-use grammar download fails:</strong> prepare the versioned grammar cache while online; see <a href="../mcp-operating-notes/#first-use-grammars-and-offline-work">offline work</a>.</li>
 </ul>
-<hr />
-<h2 id="3-mcp-server-daemon-failures">3. MCP Server &amp; Daemon Failures</h2>
-<h3 id="ide-assistant-fails-to-load-tools">IDE Assistant Fails to Load Tools</h3>
-<p>If Claude Desktop or Cursor does not show CGC tools:
-- <strong>Step 1: Process Check</strong>: Test the server execution by running the launch command directly in your shell:
-  <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>mcp<span class="w"> </span>start
+<h2 id="mcp-and-http">MCP and HTTP</h2>
+<p>A stdio client should launch <code>cgc mcp start</code>. Check its command path, configuration schema, working directory, and tool list. Poll asynchronous indexing jobs before querying. The <a href="../../getting-started/mcp-setup/">MCP setup guide</a> distinguishes client configuration formats.</p>
+<p>For HTTP, start <code>cgc api start --host 127.0.0.1 --port 8080</code> and check <code>/health</code>. Liveness is separate from database readiness. A configured <code>CGC_API_KEY</code> requires a matching Bearer or <code>X-API-Key</code> header; MCP browser Origin/Host rejection has separate allowlist settings. See <a href="../api/">HTTP API</a>.</p>
+<h2 id="logs-and-reproductions">Logs and reproductions</h2>
+<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>ENABLE_APP_LOGS<span class="w"> </span>DEBUG
+cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>DEBUG_LOGS<span class="w"> </span><span class="nb">true</span>
 </code></pre></div>
-  The server should wait for input on stdin/stdout. If it immediately crashes or exits, inspect the stack trace.
-- <strong>Step 2: Absolute Executable Paths</strong>: IDEs often run in isolated shell contexts that do not inherit your user shell's <code>PATH</code>. Replace the <code>cgc</code> command with the absolute path in your IDE configuration files:
-  - Find the absolute path using: <code>which cgc</code> (Linux/macOS) or <code>where cgc</code> (Windows).
-  - Update <code>command</code> in JSON (e.g., <code>/home/username/.local/bin/cgc</code>).
-- <strong>Step 3: Logs Inspection</strong>: Review the server log files. MCP server logs are written to:
-  <code>~/.codegraphcontext/logs/mcp.log</code></p>
-<hr />
-<h2 id="4-indexing-filesystem-watcher-failures">4. Indexing &amp; Filesystem Watcher Failures</h2>
-<h3 id="indexing-is-slow-or-out-of-memory">Indexing is Slow or Out of Memory</h3>
-<ul>
-<li><strong>Reason</strong>: CGC is attempting to index massive build folders, dependencies, or compiled files (e.g., <code>.git/</code>, <code>node_modules/</code>, <code>venv/</code>).</li>
-<li><strong>Resolution</strong>: Ensure a <code>.cgcignore</code> file is present in the repository root containing appropriate ignore rules (refer to the <a href="../../guides/indexing/">Indexing Guide</a>).</li>
-</ul>
-<h3 id="directory-watcher-fails-to-update">Directory Watcher Fails to Update</h3>
-<ul>
-<li><strong>Reason</strong>: The watchdog monitor has run out of system file handles (common on Linux with large repositories).</li>
-<li><strong>Resolution</strong>: Increase the max user watches value:
-  <div class="highlight"><pre><span></span><code><span class="nb">echo</span><span class="w"> </span>fs.inotify.max_user_watches<span class="o">=</span><span class="m">524288</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>tee<span class="w"> </span>-a<span class="w"> </span>/etc/sysctl.conf<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>sysctl<span class="w"> </span>-p
-</code></pre></div></li>
-</ul>
-<hr />
-<h2 id="5-http-api-gateway">5. HTTP API Gateway</h2>
-<h3 id="gateway-does-not-respond">Gateway does not respond</h3>
-<ul>
-<li><strong>Check</strong>: Confirm the process is running: <code>cgc api start --port 8000</code>.</li>
-<li><strong>Health probe</strong>: <code>curl http://localhost:8000/health</code> should return <code>{"status":"ok"}</code>.</li>
-<li><strong>Database errors on <code>/api/v1/status</code></strong>: Run <code>cgc doctor</code>—the gateway uses the same database configuration as the CLI.</li>
-</ul>
-<hr />
-<h2 id="6-system-health-check-doctor">6. System Health Check (<code>doctor</code>)</h2>
-<p>To execute a comprehensive diagnostic test of the active environment, run:</p>
-<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>doctor
-</code></pre></div>
-<p>The diagnostics engine performs the following tests:
-1. <strong>Python Version</strong>: Confirms interpreter meets version requirements.
-2. <strong>Configuration Integrity</strong>: Checks for syntax errors in <code>config.yaml</code>.
-3. <strong>Database Driver Availability</strong>: Checks imports for Kuzu, FalkorDB, and Neo4j.
-4. <strong>Active Connection Health</strong>: Attempts connection transactions to the configured database.
-5. <strong>Permissions Audit</strong>: Verifies write capability to target log and database storage directories.</p>
+<p><code>LOG_FILE_PATH</code> defaults to <code>~/.codegraphcontext/logs/cgc.log</code>; <code>DEBUG_LOG_PATH</code> defaults to <code>~/mcp_debug.log</code>. There is no universal <code>logs/mcp.log</code> path. Inspect effective settings with <code>cgc config show</code> and <a href="../config-defaults/">all declared defaults</a>.</p>
+<p>Include a small source fixture, expected/actual rows, package commit/version, Python, parser-pack version, actual backend, pool setting, and transport when reporting a defect. A successful empty result does not demonstrate that the expected relationship was found.</p>
       </div>
     </main>
   </div>

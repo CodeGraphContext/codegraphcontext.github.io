@@ -8,11 +8,13 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/guides/bundles/">
+      
       
         <link rel="prev" href="../relate/">
       
       
-        <link rel="next" href="../migrate-between-backends/">
+        <link rel="next" href="../playground/">
       
       
         
@@ -211,7 +213,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#portable-cgc-bundles-registries" class="md-skip">
+        <a href="#portable-cgc-bundles-and-registries" class="md-skip">
           Skip to content
         </a>
       
@@ -612,6 +614,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="../migrate-between-backends/"
           class="rw-sidebar__link ">
           Migrate Between Backends
@@ -654,6 +661,11 @@
           MCP Workflows
         </a>
         
+        <a href="../../cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="../../reference/mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -667,6 +679,11 @@
         <a href="../../reference/config/"
           class="rw-sidebar__link ">
           Configuration
+        </a>
+        
+        <a href="../../reference/config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="../../reference/troubleshooting/"
@@ -721,394 +738,88 @@
 
       <!-- The actual markdown content -->
       <div class="rw-main-content md-typeset">
-        <h1 id="portable-cgc-bundles-registries">Portable CGC Bundles &amp; Registries</h1>
-<p>CodeGraphContext (CGC) supports <strong>Portable Graph Bundles</strong> (<code>.cgc</code> files)—serialized snapshots of an indexed codebase. Bundles allow teams to distribute pre-parsed code structures so that other developers or CI runners can load them without re-parsing the original source code.</p>
-<h2 id="what-are-cgc-bundles">🎯 What are .cgc Bundles?</h2>
-<p><code>.cgc</code> (CodeGraphContext Bundle) files are <strong>portable, pre-indexed graph snapshots</strong> that can be distributed and loaded instantly without re-indexing. Think of them as "npm packages for code knowledge graphs."</p>
-<h3 id="key-benefits">Key Benefits</h3>
-<ul>
-<li>⚡ <strong>Instant Loading</strong> - Load in seconds instead of minutes/hours of indexing</li>
-<li>🎯 <strong>Pre-analyzed</strong> - All code relationships already computed</li>
-<li>🔍 <strong>Query Ready</strong> - Start using with AI assistants immediately</li>
-<li>📦 <strong>Portable</strong> - Works across any CodeGraphContext installation</li>
-<li>🌐 <strong>Shareable</strong> - Distribute pre-indexed knowledge easily</li>
-</ul>
-<hr />
-<h2 id="bundle-structure">📦 Bundle Structure</h2>
-<p>A <code>.cgc</code> file is a ZIP archive containing:</p>
-<div class="highlight"><pre><span></span><code>numpy.cgc
-├── metadata.json       # Repository and indexing metadata
-├── schema.json         # Graph schema definition
-├── nodes.jsonl         # All nodes (one JSON per line)
-├── edges.jsonl         # All relationships (one JSON per line)
-├── stats.json          # Graph statistics
-└── README.md           # Human-readable description
-</code></pre></div>
-<h3 id="file-formats">File Formats</h3>
-<h4 id="metadatajson">metadata.json</h4>
-<div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"cgc_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0.5.0"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"exported_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-01-13T22:00:00"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"repo"</span><span class="p">:</span><span class="w"> </span><span class="s2">"numpy/numpy"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"commit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"a1b2c3d4"</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">"languages"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"python"</span><span class="p">,</span><span class="w"> </span><span class="s2">"c"</span><span class="p">],</span>
-<span class="w">  </span><span class="nt">"format_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.0"</span>
-<span class="p">}</span>
-</code></pre></div>
-<h4 id="nodesjsonl-excerpt">nodes.jsonl (excerpt)</h4>
-<div class="highlight"><pre><span></span><code>{"_id": "4:abc123", "_labels": ["Function"], "name": "array", "path": "/numpy/core/array.py", "line_number": 42}
-{"_id": "4:def456", "_labels": ["Class"], "name": "ndarray", "path": "/numpy/core/multiarray.py", "line_number": 100}
-</code></pre></div>
-<h4 id="edgesjsonl-excerpt">edges.jsonl (excerpt)</h4>
-<div class="highlight"><pre><span></span><code>{"from": "4:abc123", "to": "4:def456", "type": "CALLS", "properties": {}}
-{"from": "4:xyz789", "to": "4:def456", "type": "INHERITS", "properties": {}}
-</code></pre></div>
-<hr />
-<h2 id="quick-start">🚀 Quick Start</h2>
-<p>To copy an entire indexed graph into a different database, see
-<a href="../migrate-between-backends/">Migrate Between Backends</a>. The explicit migration
-command retains an export checkpoint and refuses a populated target.</p>
-<h3 id="creating-bundles">Creating Bundles</h3>
-<div class="highlight"><pre><span></span><code><span class="c1"># Export current indexed repository</span>
+        <h1 id="portable-cgc-bundles-and-registries">Portable CGC Bundles and Registries</h1>
+<p>A <code>.cgc</code> bundle is a portable snapshot of indexed graph data. Importing it reconstructs nodes and relationships without parsing the source again. Loading time and compatibility depend on bundle size, format, CGC version, and target backend.</p>
+<h2 id="export-and-inspect">Export and inspect</h2>
+<div class="highlight"><pre><span></span><code><span class="c1"># Export one repository, or omit --repo to export the active graph</span>
 cgc<span class="w"> </span>bundle<span class="w"> </span><span class="nb">export</span><span class="w"> </span>my-project.cgc<span class="w"> </span>--repo<span class="w"> </span>/path/to/project
-
-<span class="c1"># Export all indexed repositories</span>
-cgc<span class="w"> </span>bundle<span class="w"> </span><span class="nb">export</span><span class="w"> </span>all-repos.cgc
-
-<span class="c1"># Export without statistics (faster)</span>
-cgc<span class="w"> </span>bundle<span class="w"> </span><span class="nb">export</span><span class="w"> </span>quick.cgc<span class="w"> </span>--repo<span class="w"> </span>/path/to/project<span class="w"> </span>--no-stats
-
-<span class="c1"># Shortcut</span>
-cgc<span class="w"> </span><span class="nb">export</span><span class="w"> </span>my-project.cgc<span class="w"> </span>--repo<span class="w"> </span>/path/to/project
+cgc<span class="w"> </span>bundle<span class="w"> </span>inspect<span class="w"> </span>my-project.cgc
+cgc<span class="w"> </span>bundle<span class="w"> </span>inspect<span class="w"> </span>my-project.cgc<span class="w"> </span>--json
+cgc<span class="w"> </span>bundle<span class="w"> </span>verify<span class="w"> </span>my-project.cgc
 </code></pre></div>
-<h3 id="loading-bundles">Loading Bundles</h3>
-<div class="highlight"><pre><span></span><code><span class="c1"># Load a bundle (adds to existing graph)</span>
-cgc<span class="w"> </span>bundle<span class="w"> </span>import<span class="w"> </span>numpy.cgc
-
-<span class="c1"># Load and clear existing data (interactive confirmation)</span>
-cgc<span class="w"> </span>bundle<span class="w"> </span>import<span class="w"> </span>numpy.cgc<span class="w"> </span>--clear
-
-<span class="c1"># Non-interactive / CI: skip confirmation when clearing</span>
-cgc<span class="w"> </span>bundle<span class="w"> </span>import<span class="w"> </span>numpy.cgc<span class="w"> </span>--clear<span class="w"> </span>--yes
-cgc<span class="w"> </span>bundle<span class="w"> </span>load<span class="w"> </span>numpy<span class="w"> </span>--clear<span class="w"> </span>-y
-
-<span class="c1"># Shortcut</span>
-cgc<span class="w"> </span>load<span class="w"> </span>numpy.cgc
+<p><code>cgc export</code> is a shortcut for <code>cgc bundle export</code>. Export supports <code>--no-stats</code>, <code>--exclude-labels</code>, and <code>--context</code>. Use the full <code>bundle export</code> command for signing and encryption options.</p>
+<p>An unencrypted bundle is a ZIP archive containing <code>metadata.json</code>, <code>schema.json</code>, <code>nodes.jsonl</code>, <code>edges.jsonl</code>, and descriptive/statistical files where included. Metadata records the format and source package version. Node properties use the <a href="../../concepts/graph-model/">stored graph model</a>; edges reference exported node IDs. Treat IDs as graph identities, not stable semantic identifiers across arbitrary source edits.</p>
+<p>Use <code>bundle inspect</code> rather than assuming every envelope is an ordinary ZIP: password-encrypted bundles require decryption first. <code>bundle verify</code> checks structure, checksums, and any supplied signing key. It does not prove source correctness or publisher identity without a trusted key.</p>
+<h2 id="import-a-local-bundle">Import a local bundle</h2>
+<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>bundle<span class="w"> </span>import<span class="w"> </span>my-project.cgc
+<span class="c1"># Equivalent local-file shortcut:</span>
+cgc<span class="w"> </span>load<span class="w"> </span>./my-project.cgc
 </code></pre></div>
-<h3 id="using-pre-indexed-bundles">Using Pre-indexed Bundles</h3>
-<div class="highlight"><pre><span></span><code><span class="c1"># Download from GitHub Releases</span>
-wget<span class="w"> </span>https://github.com/CodeGraphContext/CodeGraphContext/releases/download/bundles-20260113/numpy-1.26.4-a1b2c3d.cgc
-
-<span class="c1"># Load it</span>
-cgc<span class="w"> </span>load<span class="w"> </span>numpy-1.26.4-a1b2c3d.cgc
-
-<span class="c1"># Start querying immediately</span>
-cgc<span class="w"> </span>find<span class="w"> </span>name<span class="w"> </span>linalg
-cgc<span class="w"> </span>analyze<span class="w"> </span>deps<span class="w"> </span>numpy.linalg
+<p>Import adds to the active graph by default. To replace its existing graph data, explicitly request a clear:</p>
+<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>bundle<span class="w"> </span>import<span class="w"> </span>my-project.cgc<span class="w"> </span>--clear
+<span class="c1"># For intentional replacement in non-interactive automation:</span>
+cgc<span class="w"> </span>bundle<span class="w"> </span>import<span class="w"> </span>my-project.cgc<span class="w"> </span>--clear<span class="w"> </span>--yes
 </code></pre></div>
-<hr />
-<h2 id="available-pre-indexed-bundles">📚 Available Pre-indexed Bundles</h2>
-<p>We provide weekly-updated bundles for popular repositories:</p>
-<h3 id="tier-1-python-core-libraries">Tier 1 - Python Core Libraries</h3>
-<table>
-<thead>
-<tr>
-<th>Repository</th>
-<th>Description</th>
-<th>Size</th>
-<th>Download</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>numpy</strong></td>
-<td>Scientific computing</td>
-<td>~50MB</td>
-<td><a href="https://github.com/CodeGraphContext/CodeGraphContext/releases/latest">Latest</a></td>
-</tr>
-<tr>
-<td><strong>pandas</strong></td>
-<td>Data analysis</td>
-<td>~80MB</td>
-<td><a href="https://github.com/CodeGraphContext/CodeGraphContext/releases/latest">Latest</a></td>
-</tr>
-<tr>
-<td><strong>fastapi</strong></td>
-<td>Modern web framework</td>
-<td>~15MB</td>
-<td><a href="https://github.com/CodeGraphContext/CodeGraphContext/releases/latest">Latest</a></td>
-</tr>
-<tr>
-<td><strong>requests</strong></td>
-<td>HTTP library</td>
-<td>~10MB</td>
-<td><a href="https://github.com/CodeGraphContext/CodeGraphContext/releases/latest">Latest</a></td>
-</tr>
-<tr>
-<td><strong>flask</strong></td>
-<td>Web framework</td>
-<td>~12MB</td>
-<td><a href="https://github.com/CodeGraphContext/CodeGraphContext/releases/latest">Latest</a></td>
-</tr>
-</tbody>
-</table>
-<h3 id="coming-soon">Coming Soon</h3>
+<p><code>--clear</code> deletes existing graph data before import; it is broader than replacing one copy of a bundle. Confirm the context and keep a backup. A failed import can leave partial data. Verify repository paths and representative queries after import, especially on another machine or backend.</p>
+<p>To move an entire graph into an empty backend while retaining a checkpoint, use <a href="../migrate-between-backends/">Migrate Between Backends</a>. Engine data files themselves are not interchangeable.</p>
+<h2 id="registry-discovery-and-loading">Registry discovery and loading</h2>
+<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>registry<span class="w"> </span>list<span class="w"> </span>--unique
+cgc<span class="w"> </span>registry<span class="w"> </span>search<span class="w"> </span>flask
+cgc<span class="w"> </span>registry<span class="w"> </span>download<span class="w"> </span>flask<span class="w"> </span>--output<span class="w"> </span>./bundles
+cgc<span class="w"> </span>bundle<span class="w"> </span>load<span class="w"> </span>flask
+</code></pre></div>
+<p>Use names returned by the current registry. <code>cgc bundle load</code> (or <code>cgc load</code>) accepts a registry name or local file. It downloads a registry bundle when needed, then imports it. <code>cgc registry download --load</code> combines download and import.</p>
+<p>Browse the <a href="https://cgc.codes/#bundle-registry">public registry</a> for available bundles. Availability, age, source commit, and download size come from the registry metadata; no fixed list or refresh schedule is guaranteed.</p>
+<p>Request generation for a missing public GitHub repository:</p>
+<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>registry<span class="w"> </span>request<span class="w"> </span>https://github.com/pallets/flask
+</code></pre></div>
+<p>Generation depends on the hosted service and its build queue. The CLI's <code>--wait</code> option is reserved and does not implement completion polling; check the returned service information and registry instead. A submitted request is not a completed bundle.</p>
+<h2 id="signing-and-encryption">Signing and encryption</h2>
+<p>The full bundle commands support HMAC signing and password encryption. Configure the keys through the environment, then use:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Reads CGC_BUNDLE_SIGN_KEY and CGC_BUNDLE_PASSWORD when set</span>
+cgc<span class="w"> </span>bundle<span class="w"> </span><span class="nb">export</span><span class="w"> </span>private.cgc<span class="w"> </span>--repo<span class="w"> </span>/path/to/project
+
+<span class="c1"># Reads CGC_BUNDLE_VERIFY_KEY and CGC_BUNDLE_PASSWORD when set</span>
+cgc<span class="w"> </span>bundle<span class="w"> </span>verify<span class="w"> </span>private.cgc
+cgc<span class="w"> </span>bundle<span class="w"> </span>inspect<span class="w"> </span>private.cgc
+cgc<span class="w"> </span>bundle<span class="w"> </span>import<span class="w"> </span>private.cgc
+</code></pre></div>
+<p><code>CGC_BUNDLE_VERIFY_KEY</code> must match the export signing key. Equivalent options are <code>--sign-key</code>/<code>--encrypt-password</code> on export and <code>--verify-key</code>/<code>--password</code> on verification, inspection, and import. Run the command's <code>--help</code> for details. HMAC verification relies on a shared trusted secret; it is not a public-key signature system.</p>
+<p>Bundles contain stored source and property values. <code>INDEX_SOURCE</code> and <code>REDACT_SECRETS</code> are separate settings. If preparing a shareable graph, set the intended indexing policy, rebuild the intended repository, and inspect the resulting bundle before distributing it. Redaction is heuristic and does not remove values from previously indexed data retroactively.</p>
+<h2 id="diff-and-merge">Diff and merge</h2>
+<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>bundle<span class="w"> </span>diff<span class="w"> </span>before.cgc<span class="w"> </span>after.cgc
+cgc<span class="w"> </span>bundle<span class="w"> </span>diff<span class="w"> </span>before.cgc<span class="w"> </span>after.cgc<span class="w"> </span>--json
+cgc<span class="w"> </span>bundle<span class="w"> </span>merge<span class="w"> </span>api.cgc<span class="w"> </span>web.cgc<span class="w"> </span>--output<span class="w"> </span>combined.cgc
+</code></pre></div>
+<p>Diff compares exported node and edge identities; moving a declaration can appear as a removal and addition. Merge combines bundle records and deduplicates graph identities. It does not resolve semantic conflicts between two versions of a source repository. Compare separate snapshots before importing them into one shared graph.</p>
+<h2 id="python-api">Python API</h2>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">codegraphcontext.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_database_manager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">codegraphcontext.core.cgc_bundle</span><span class="w"> </span><span class="kn">import</span> <span class="n">CGCBundle</span>
+
+<span class="c1"># Assumes the desired CGC configuration is already loaded into this process.</span>
+<span class="n">manager</span> <span class="o">=</span> <span class="n">get_database_manager</span><span class="p">()</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">bundle</span> <span class="o">=</span> <span class="n">CGCBundle</span><span class="p">(</span><span class="n">manager</span><span class="p">)</span>
+    <span class="n">success</span><span class="p">,</span> <span class="n">message</span> <span class="o">=</span> <span class="n">bundle</span><span class="o">.</span><span class="n">export_to_bundle</span><span class="p">(</span>
+        <span class="n">Path</span><span class="p">(</span><span class="s2">"my-project.cgc"</span><span class="p">),</span>
+        <span class="n">repo_path</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="s2">"/path/to/project"</span><span class="p">),</span>
+        <span class="n">include_stats</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">success</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+<span class="k">finally</span><span class="p">:</span>
+    <span class="n">manager</span><span class="o">.</span><span class="n">close_driver</span><span class="p">()</span>
+</code></pre></div>
+<p>Use the CLI for normal context/configuration resolution. The Python factory itself does not run the CLI credential-loading chain.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
 <ul>
-<li><strong>scikit-learn</strong> - Machine learning</li>
-<li><strong>django</strong> - Web framework</li>
-<li><strong>pytorch</strong> - Deep learning (subset)</li>
-<li><strong>kubernetes</strong> - Container orchestration (Go)</li>
-<li><strong>redis</strong> - In-memory database</li>
+<li><strong>Verification fails:</strong> retain the original bundle and inspect the reported checksum, format, signing-key, or password error. Download a fresh copy from its known source if appropriate.</li>
+<li><strong>Import fails:</strong> check the actual backend, supported format, source/target paths, permissions, and available memory. Do not automatically retry with <code>--clear</code>.</li>
+<li><strong>Registry name is missing:</strong> run <code>cgc registry search</code> and use a returned identifier, or request generation. Website fallback examples do not prove a bundle is available.</li>
+<li><strong>Imported source cannot be opened:</strong> inspect stored repository/file paths and local source availability. A graph snapshot does not install the original checkout.</li>
 </ul>
-<hr />
-<h2 id="advanced-usage">🔧 Advanced Usage</h2>
-<h3 id="bundle-versioning">Bundle Versioning</h3>
-<p>Bundles follow this naming convention:
-<div class="highlight"><pre><span></span><code>&lt;repo-name&gt;-&lt;version&gt;-&lt;commit&gt;.cgc
-</code></pre></div></p>
-<p>Examples:
-- <code>numpy-1.26.4-a1b2c3d.cgc</code>
-- <code>pandas-2.1.0-xyz789.cgc</code>
-- <code>fastapi-0.109.0-abc123.cgc</code></p>
-<h3 id="combining-bundles">Combining Bundles</h3>
-<div class="highlight"><pre><span></span><code><span class="c1"># Load multiple bundles into the same graph</span>
-cgc<span class="w"> </span>load<span class="w"> </span>numpy.cgc
-cgc<span class="w"> </span>load<span class="w"> </span>pandas.cgc
-cgc<span class="w"> </span>load<span class="w"> </span>scikit-learn.cgc
-
-<span class="c1"># Now query across all three</span>
-cgc<span class="w"> </span>find<span class="w"> </span>name<span class="w"> </span>fit<span class="w"> </span>--type<span class="w"> </span><span class="k">function</span>
-</code></pre></div>
-<h3 id="exporting-specific-repositories">Exporting Specific Repositories</h3>
-<div class="highlight"><pre><span></span><code><span class="c1"># Index multiple repos</span>
-cgc<span class="w"> </span>index<span class="w"> </span>/path/to/numpy
-cgc<span class="w"> </span>index<span class="w"> </span>/path/to/pandas
-
-<span class="c1"># Export each separately</span>
-cgc<span class="w"> </span><span class="nb">export</span><span class="w"> </span>numpy.cgc<span class="w"> </span>--repo<span class="w"> </span>/path/to/numpy
-cgc<span class="w"> </span><span class="nb">export</span><span class="w"> </span>pandas.cgc<span class="w"> </span>--repo<span class="w"> </span>/path/to/pandas
-
-<span class="c1"># Or export everything</span>
-cgc<span class="w"> </span><span class="nb">export</span><span class="w"> </span>all-my-projects.cgc
-</code></pre></div>
-<hr />
-<h2 id="creating-your-own-bundle-registry">🏗️ Creating Your Own Bundle Registry</h2>
-<h3 id="1-index-your-repositories">1. Index Your Repositories</h3>
-<div class="highlight"><pre><span></span><code><span class="c1"># Clone and index</span>
-git<span class="w"> </span>clone<span class="w"> </span>https://github.com/your-org/your-repo
-<span class="nb">cd</span><span class="w"> </span>your-repo
-cgc<span class="w"> </span>index<span class="w"> </span>.
-</code></pre></div>
-<h3 id="2-export-to-bundle">2. Export to Bundle</h3>
-<div class="highlight"><pre><span></span><code><span class="c1"># Get commit info</span>
-<span class="nv">COMMIT</span><span class="o">=</span><span class="k">$(</span>git<span class="w"> </span>rev-parse<span class="w"> </span>--short<span class="w"> </span>HEAD<span class="k">)</span>
-<span class="nv">TAG</span><span class="o">=</span><span class="k">$(</span>git<span class="w"> </span>describe<span class="w"> </span>--tags<span class="w"> </span>--abbrev<span class="o">=</span><span class="m">0</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"main"</span><span class="k">)</span>
-
-<span class="c1"># Export with version info</span>
-cgc<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="s2">"your-repo-</span><span class="si">${</span><span class="nv">TAG</span><span class="si">}</span><span class="s2">-</span><span class="si">${</span><span class="nv">COMMIT</span><span class="si">}</span><span class="s2">.cgc"</span><span class="w"> </span>--repo<span class="w"> </span>.
-</code></pre></div>
-<h3 id="3-distribute">3. Distribute</h3>
-<h4 id="option-a-github-releases">Option A: GitHub Releases</h4>
-<div class="highlight"><pre><span></span><code><span class="c1"># Create a release</span>
-gh<span class="w"> </span>release<span class="w"> </span>create<span class="w"> </span>bundles-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>your-repo-*.cgc<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--title<span class="w"> </span><span class="s2">"Pre-indexed Bundles - </span><span class="k">$(</span>date<span class="w"> </span>+%Y-%m-%d<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--notes<span class="w"> </span><span class="s2">"Pre-indexed code graphs for instant loading"</span>
-</code></pre></div>
-<h4 id="option-b-object-storage-s3-r2-gcs">Option B: Object Storage (S3, R2, GCS)</h4>
-<div class="highlight"><pre><span></span><code><span class="c1"># Upload to S3</span>
-aws<span class="w"> </span>s3<span class="w"> </span>cp<span class="w"> </span>your-repo-*.cgc<span class="w"> </span>s3://your-bucket/bundles/
-
-<span class="c1"># Make public or use signed URLs</span>
-aws<span class="w"> </span>s3<span class="w"> </span>presign<span class="w"> </span>s3://your-bucket/bundles/your-repo-*.cgc
-</code></pre></div>
-<h4 id="option-c-hugging-face-datasets">Option C: Hugging Face Datasets</h4>
-<div class="highlight"><pre><span></span><code><span class="c1"># Install huggingface_hub</span>
-pip<span class="w"> </span>install<span class="w"> </span>huggingface_hub
-
-<span class="c1"># Upload</span>
-huggingface-cli<span class="w"> </span>upload<span class="w"> </span>your-org/cgc-bundles<span class="w"> </span>your-repo-*.cgc
-</code></pre></div>
-<hr />
-<h2 id="3-the-public-bundle-registry">3. The Public Bundle Registry</h2>
-<p>CGC hosts a remote repository of pre-indexed graph bundles for popular libraries and frameworks, allowing developers to query third-party code structures.</p>
-<h3 id="searching-the-registry">Searching the Registry</h3>
-<p>Search for public graph packages matching a specific keyword (e.g., <code>flask</code>):</p>
-<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>registry<span class="w"> </span>search<span class="w"> </span>flask
-</code></pre></div>
-<h3 id="loading-registry-bundles">Loading Registry Bundles</h3>
-<p>To download and load a package from the registry directly into your local database:</p>
-<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>bundle<span class="w"> </span>load<span class="w"> </span>flask
-</code></pre></div>
-<p>If the package is not found locally, the engine contacts the remote registry API, downloads the matching version, and runs the import process automatically.</p>
-<h3 id="registry-command-suite">Registry Command Suite</h3>
-<ul>
-<li><strong>List All Available Registry Packages</strong>:
-  <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>registry<span class="w"> </span>list
-</code></pre></div></li>
-<li><strong>Request On-Demand Generation</strong>: If a specific library is missing, submit a request for the registry build server to generate a bundle from a public GitHub repository URL:
-  <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>registry<span class="w"> </span>request<span class="w"> </span>https://github.com/pallets/click<span class="w"> </span>--wait
-</code></pre></div></li>
-</ul>
-<hr />
-<h2 id="bundle-inspection">🔍 Bundle Inspection</h2>
-<h3 id="view-bundle-contents">View Bundle Contents</h3>
-<div class="highlight"><pre><span></span><code><span class="c1"># Extract and view</span>
-unzip<span class="w"> </span>-l<span class="w"> </span>numpy.cgc
-
-<span class="c1"># View metadata</span>
-unzip<span class="w"> </span>-p<span class="w"> </span>numpy.cgc<span class="w"> </span>metadata.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
-
-<span class="c1"># View statistics</span>
-unzip<span class="w"> </span>-p<span class="w"> </span>numpy.cgc<span class="w"> </span>stats.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
-
-<span class="c1"># Read README</span>
-unzip<span class="w"> </span>-p<span class="w"> </span>numpy.cgc<span class="w"> </span>README.md
-</code></pre></div>
-<h3 id="validate-bundle">Validate Bundle</h3>
-<div class="highlight"><pre><span></span><code><span class="c1"># Check bundle integrity</span>
-cgc<span class="w"> </span>bundle<span class="w"> </span>validate<span class="w"> </span>numpy.cgc<span class="w">  </span><span class="c1"># (future feature)</span>
-</code></pre></div>
-<hr />
-<h2 id="use-cases">🎓 Use Cases</h2>
-<h3 id="1-ai-assistant-context">1. AI Assistant Context</h3>
-<div class="highlight"><pre><span></span><code><span class="c1"># AI can now query structure instantly</span>
-<span class="c1"># "Show me all functions that use numpy.linalg"</span>
-</code></pre></div>
-<h3 id="2-code-analysis-pipelines">2. Code Analysis Pipelines</h3>
-<div class="highlight"><pre><span></span><code><span class="c1"># CI/CD: Load pre-indexed dependencies</span>
-cgc<span class="w"> </span>load<span class="w"> </span>fastapi.cgc
-cgc<span class="w"> </span>load<span class="w"> </span>sqlalchemy.cgc
-
-<span class="c1"># Analyze your code against them</span>
-cgc<span class="w"> </span>index<span class="w"> </span>./my-api
-cgc<span class="w"> </span>analyze<span class="w"> </span>deps<span class="w"> </span>my_api
-</code></pre></div>
-<h3 id="3-educational-resources">3. Educational Resources</h3>
-<div class="highlight"><pre><span></span><code><span class="c1"># Students can explore famous codebases</span>
-cgc<span class="w"> </span>load<span class="w"> </span>django.cgc
-cgc<span class="w"> </span>find<span class="w"> </span>name<span class="w"> </span>authenticate
-cgc<span class="w"> </span>analyze<span class="w"> </span>chain<span class="w"> </span>authenticate
-</code></pre></div>
-<h3 id="4-research-documentation">4. Research &amp; Documentation</h3>
-<div class="highlight"><pre><span></span><code><span class="c1"># Researchers can analyze code evolution</span>
-cgc<span class="w"> </span>load<span class="w"> </span>numpy-1.25.0.cgc
-cgc<span class="w"> </span>load<span class="w"> </span>numpy-1.26.0.cgc
-
-<span class="c1"># Compare structures (future feature)</span>
-cgc<span class="w"> </span>diff<span class="w"> </span>numpy-1.25.0.cgc<span class="w"> </span>numpy-1.26.0.cgc
-</code></pre></div>
-<hr />
-<h2 id="security-considerations">🔐 Security Considerations</h2>
-<h3 id="bundle-verification">Bundle Verification</h3>
-<p>Always verify bundles from untrusted sources:</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># Check metadata</span>
-unzip<span class="w"> </span>-p<span class="w"> </span>bundle.cgc<span class="w"> </span>metadata.json
-
-<span class="c1"># Verify source repository</span>
-<span class="c1"># Ensure commit hash matches official repo</span>
-</code></pre></div>
-<h3 id="sandboxing">Sandboxing</h3>
-<p>Bundles only contain graph data, not executable code. However:
-- Review metadata before loading
-- Use <code>--clear</code> cautiously (it deletes existing data)
-- Keep backups of your graph database</p>
-<h3 id="secrets-in-bundles">Secrets in Bundles</h3>
-<p>Bundles include node properties from the indexed source code, which may contain <strong>string literals and variable values</strong> such as API keys, tokens, passwords, and database connection strings that were hardcoded in the source.</p>
-<p><strong>Before sharing a bundle:</strong></p>
-<ol>
-<li>Enable <code>REDACT_SECRETS=true</code> in your CGC config before indexing to automatically redact likely secrets:
-   <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>REDACT_SECRETS<span class="w"> </span><span class="nb">true</span>
-cgc<span class="w"> </span>index<span class="w"> </span>/path/to/repo
-cgc<span class="w"> </span>bundle<span class="w"> </span><span class="nb">export</span><span class="w"> </span>my-project.cgc
-</code></pre></div></li>
-<li>Inspect the bundle contents (<code>unzip -p bundle.cgc nodes.jsonl</code>) for any remaining sensitive values.</li>
-<li>CGC logs a warning at index time when potential secrets are detected, listing the affected nodes and properties.</li>
-</ol>
-<hr />
-<h2 id="troubleshooting">🛠️ Troubleshooting</h2>
-<h3 id="bundle-import-fails">Bundle Import Fails</h3>
-<div class="highlight"><pre><span></span><code><span class="c1"># Check bundle integrity</span>
-unzip<span class="w"> </span>-t<span class="w"> </span>bundle.cgc
-
-<span class="c1"># Verify format version</span>
-unzip<span class="w"> </span>-p<span class="w"> </span>bundle.cgc<span class="w"> </span>metadata.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>.cgc_version
-
-<span class="c1"># Try with --clear flag</span>
-cgc<span class="w"> </span>load<span class="w"> </span>bundle.cgc<span class="w"> </span>--clear
-</code></pre></div>
-<h3 id="large-bundle-performance">Large Bundle Performance</h3>
-<div class="highlight"><pre><span></span><code><span class="c1"># For very large bundles, increase batch size</span>
-<span class="c1"># (future configuration option)</span>
-<span class="nb">export</span><span class="w"> </span><span class="nv">CGC_IMPORT_BATCH_SIZE</span><span class="o">=</span><span class="m">5000</span>
-cgc<span class="w"> </span>load<span class="w"> </span>large-bundle.cgc
-</code></pre></div>
-<h3 id="version-mismatch">Version Mismatch</h3>
-<div class="highlight"><pre><span></span><code><span class="c1"># Check your CGC version</span>
-cgc<span class="w"> </span>--version
-
-<span class="c1"># Update if needed</span>
-pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>codegraphcontext
-
-<span class="c1"># Check bundle version</span>
-unzip<span class="w"> </span>-p<span class="w"> </span>bundle.cgc<span class="w"> </span>metadata.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>.cgc_version
-</code></pre></div>
-<hr />
-<h2 id="api-reference">📖 API Reference</h2>
-<h3 id="python-api">Python API</h3>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">codegraphcontext.core.cgc_bundle</span><span class="w"> </span><span class="kn">import</span> <span class="n">CGCBundle</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">codegraphcontext.core.database</span><span class="w"> </span><span class="kn">import</span> <span class="n">DatabaseManager</span>
-
-<span class="c1"># Initialize</span>
-<span class="n">db_manager</span> <span class="o">=</span> <span class="n">DatabaseManager</span><span class="p">()</span>
-<span class="n">bundle</span> <span class="o">=</span> <span class="n">CGCBundle</span><span class="p">(</span><span class="n">db_manager</span><span class="p">)</span>
-
-<span class="c1"># Export</span>
-<span class="n">success</span><span class="p">,</span> <span class="n">message</span> <span class="o">=</span> <span class="n">bundle</span><span class="o">.</span><span class="n">export_to_bundle</span><span class="p">(</span>
-    <span class="n">output_path</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="s2">"my-bundle.cgc"</span><span class="p">),</span>
-    <span class="n">repo_path</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="s2">"/path/to/repo"</span><span class="p">),</span>
-    <span class="n">include_stats</span><span class="o">=</span><span class="kc">True</span>
-<span class="p">)</span>
-
-<span class="c1"># Import</span>
-<span class="n">success</span><span class="p">,</span> <span class="n">message</span> <span class="o">=</span> <span class="n">bundle</span><span class="o">.</span><span class="n">import_from_bundle</span><span class="p">(</span>
-    <span class="n">bundle_path</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="s2">"my-bundle.cgc"</span><span class="p">),</span>
-    <span class="n">clear_existing</span><span class="o">=</span><span class="kc">False</span>
-<span class="p">)</span>
-</code></pre></div>
-<hr />
-<h2 id="roadmap">🗺️ Roadmap</h2>
-<h3 id="v020-bundle-registry">v0.2.0 - Bundle Registry</h3>
-<ul>
-<li>[ ] Central bundle registry</li>
-<li>[ ] <code>cgc registry search</code> command</li>
-<li>[ ] Automatic download from registry</li>
-<li>[ ] Bundle versioning and updates</li>
-</ul>
-<h3 id="v030-advanced-features">v0.3.0 - Advanced Features</h3>
-<ul>
-<li>[ ] Delta bundles (incremental updates)</li>
-<li>[ ] Bundle compression options</li>
-<li>[ ] Encrypted bundles</li>
-<li>[ ] Bundle signing and verification</li>
-</ul>
-<h3 id="v040-collaboration">v0.4.0 - Collaboration</h3>
-<ul>
-<li>[ ] Bundle merging</li>
-<li>[ ] Conflict resolution</li>
-<li>[ ] Multi-repository bundles</li>
-<li>[ ] Bundle diff and comparison</li>
-</ul>
-<hr />
-<h2 id="contributing">🤝 Contributing</h2>
-<h3 id="creating-bundles-for-popular-repos">Creating Bundles for Popular Repos</h3>
-<p>We welcome contributions of pre-indexed bundles! See <a href="../../contributing/">CONTRIBUTING.md</a> for guidelines.</p>
-<h3 id="improving-bundle-format">Improving Bundle Format</h3>
-<p>The bundle format is versioned and extensible. Propose improvements via GitHub issues.</p>
-<hr />
-<h2 id="license">📄 License</h2>
-<p>Bundle format specification: MIT License
-Pre-indexed bundles: Subject to source repository licenses</p>
+<p>For the complete option set, run <code>cgc bundle --help</code> and the relevant subcommand's <code>--help</code>.</p>
       </div>
     </main>
   </div>

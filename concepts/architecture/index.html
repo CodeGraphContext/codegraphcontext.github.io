@@ -8,6 +8,8 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/concepts/architecture/">
+      
       
         <link rel="prev" href="../../getting-started/mcp-setup/">
       
@@ -612,6 +614,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../../guides/playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="../../guides/migrate-between-backends/"
           class="rw-sidebar__link ">
           Migrate Between Backends
@@ -654,6 +661,11 @@
           MCP Workflows
         </a>
         
+        <a href="../../cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="../../reference/mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -667,6 +679,11 @@
         <a href="../../reference/config/"
           class="rw-sidebar__link ">
           Configuration
+        </a>
+        
+        <a href="../../reference/config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="../../reference/troubleshooting/"
@@ -722,92 +739,97 @@
       <!-- The actual markdown content -->
       <div class="rw-main-content md-typeset">
         <h1 id="system-architecture">System Architecture</h1>
-<p>CodeGraphContext (CGC) is structured as a multi-tier code intelligence pipeline. It acts as the bridge between source code parsers, local/remote graph databases, and client developer tools or AI agents.</p>
-<hr />
-<h2 id="high-level-architectural-layout">High-Level Architectural Layout</h2>
-<p>CGC consists of three primary layers: <strong>Ingestion</strong>, <strong>Persistence</strong>, and <strong>Interface</strong>.</p>
-<pre class="mermaid"><code>graph TD
-    subgraph Ingestion Layer
-        src[Raw Source Files] --&gt; parsers[Tree-sitter / SCIP Parsers]
-        parsers --&gt; builder[Graph Builder &amp; Entity Resolver]
-    end
-
-    subgraph Persistence Layer
-        builder --&gt; db_api[Database Abstraction API]
-        db_api --&gt; embedded[Embedded: Relate / KuzuDB / LadybugDB / FalkorDB Lite]
-        db_api --&gt; server[Server: Neo4j / Nornic / FalkorDB Remote]
-    end
-
-    subgraph Interface Layer
-        embedded --&gt; cli[CGC CLI Client]
-        server --&gt; cli
-        embedded --&gt; mcp[MCP Server Gateway]
-        server --&gt; mcp
-        mcp --&gt; agents[AI Assistant Clients: Cursor, Claude, VS Code]
-    end</code></pre>
-<hr />
-<h2 id="1-the-ingestion-layer">1. The Ingestion Layer</h2>
-<p>The Ingestion Layer is responsible for reading raw codebase directories, parsing code tokens, and constructing the structural property graph.</p>
+<p>CGC translates source code into a persistent property graph, then exposes the same graph to terminal users and AI clients. The Python ingestion engine, hosted website, and browser parser are separate components.</p>
+<pre class="mermaid"><code>flowchart TD
+    source["Source files"] --&gt; ingest["Tree-sitter or SCIP ingestion"]
+    ingest --&gt; writer["Graph writers and reference resolution"]
+    writer --&gt; graph["Selected graph backend"]
+    graph --&gt; cli["CLI queries and reports"]
+    graph --&gt; mcp["MCP tools"]
+    graph --&gt; viz["Local visualization server"]
+    mcp --&gt; stdio["Local stdio clients"]
+    mcp --&gt; http["HTTP gateway clients"]</code></pre>
+<h2 id="ingestion">Ingestion</h2>
+<p><code>tools/graph_builder.py</code> coordinates discovery, parsing, and linking. Its implementation is split across <code>tools/indexing/</code>:</p>
 <ul>
-<li><strong>File Discovery &amp; Filtering</strong>: Scans the directory tree. Respects standard <code>.gitignore</code> settings and custom <code>.cgcignore</code> configurations.</li>
-<li><strong>Polyglot Parsers</strong>: Utilizes Tree-sitter libraries to generate Concrete Syntax Trees (CSTs) for supported programming languages (Python, Java, JavaScript, TypeScript, Go, C++, etc.).</li>
-<li><strong>Symbol Linker (SCIP)</strong>: Optionally processes SCIP index data to resolve cross-file references and imported dependency symbols.</li>
-<li><strong>Reference Resolution</strong>: Resolves target call signatures. If <code>Function A</code> in <code>file_1.py</code> calls <code>Function B</code> in <code>file_2.py</code>, this linker creates a directed <code>CALLS</code> edge between their respective function nodes.</li>
-<li><strong>Asynchronous Ingestion Workers</strong>: Processes large codebases concurrently via multi-threaded background workers managed by a internal job controller queue.</li>
+<li><strong>Discovery</strong> applies default exclusions, ignore files, and scope settings.</li>
+<li><strong>Tree-sitter parsers</strong> extract syntax declarations and call/import evidence through language modules.</li>
+<li><strong>SCIP integration</strong> invokes external indexers for eligible languages, then supplements their symbol data with structural information.</li>
+<li><strong>Persistence and resolution</strong> write entities, imports, inheritance, calls, and supported framework/build/datasource relationships.</li>
+<li><strong>Job management</strong> tracks asynchronous MCP/HTTP indexing in memory. CLI indexing waits for completion. Job records do not survive a server restart.</li>
 </ul>
-<hr />
-<h2 id="2-the-persistence-layer">2. The Persistence Layer</h2>
-<p>The Persistence Layer abstracts database operations so that the engine can interface with multiple graph database systems using a single unified API.</p>
-<ul>
-<li><strong>Database Abstraction API</strong>: A client layer exposing methods to write batch transactions (<code>write_nodes</code>, <code>write_edges</code>) and query graph relationships via Cypher or native bindings.</li>
-<li><strong>Embedded Engines</strong>:</li>
-<li><strong>Relate (Default on Windows and Python 3.10/3.11)</strong>: In-process Cypher engine, persistent directory stores and read-only snapshots. Linux/macOS on Python 3.12+ can install the <code>relate</code> extra.</li>
-<li><strong>FalkorDB Lite (Default on Linux/macOS with Python 3.12+)</strong>: Embedded in-memory graph engine when <code>falkordblite</code> is installed (Linux/macOS, Python 3.12+).</li>
-<li><strong>KuzuDB (Cross-platform fallback)</strong>: In-process C++ graph engine used as a fallback when FalkorDB Lite is unavailable.</li>
-<li><strong>LadybugDB</strong>: SQL-based embedded graph engine designed for concurrent read/write transactions.</li>
-<li><strong>Networked Server Engines</strong>:</li>
-<li><strong>FalkorDB Remote</strong>: Remote client linking to FalkorDB instances.</li>
-<li><strong>Neo4j</strong>: Enterprise-scale storage supporting distributed clustering and the Neo4j web browser console.</li>
-</ul>
-<hr />
-<h2 id="3-the-interface-layer">3. The Interface Layer</h2>
-<p>The Interface Layer exposes the query engine to developer workflows and automated pipelines.</p>
-<ul>
-<li><strong>CLI (<code>cgc</code>)</strong>: Compiled Python script offering utilities to index directories, show statistics (<code>cgc stats</code>), execute analysis commands (<code>cgc analyze</code>), export/import context bundles, and verify backend readiness (<code>cgc doctor</code>).</li>
-<li><strong>FastAPI HTTP Gateway</strong>: Exposes a REST API (<code>cgc api start</code>) to query the code graph over standard HTTP and serve the interactive React visualizer.</li>
-<li><strong>Model Context Protocol (MCP) Server</strong>: Exposes 21 standard JSON-RPC tools for tool-calling agents.</li>
-</ul>
-<hr />
-<h2 id="core-data-flows">Core Data Flows</h2>
-<h3 id="a-repository-ingest-and-index-pipeline">A. Repository Ingest and Index Pipeline</h3>
-<pre class="mermaid"><code>sequenceDiagram
-    participant User as Developer / Watcher
-    participant CLI as CGC CLI / Watcher
-    participant Ingest as Ingestion Pipeline
-    participant DB as Graph Database
-
-    User-&gt;&gt;CLI: cgc index [path]
-    CLI-&gt;&gt;Ingest: Discover and Filter Files (.cgcignore)
-    Ingest-&gt;&gt;Ingest: Parse Code Syntax Trees (Tree-sitter)
-    Ingest-&gt;&gt;Ingest: Resolve Call Chains &amp; Inheritances
-    Ingest-&gt;&gt;DB: Open Transaction
-    Ingest-&gt;&gt;DB: Ingest Nodes (Files, Classes, Functions)
-    Ingest-&gt;&gt;DB: Ingest Edges (CONTAINS, CALLS, IMPORTS)
-    Ingest-&gt;&gt;DB: Commit Transaction
-    DB--&gt;&gt;CLI: Return Ingestion Stats
-    CLI--&gt;&gt;User: Display Success Summary</code></pre>
-<h3 id="b-mcp-query-pipeline">B. MCP Query Pipeline</h3>
-<pre class="mermaid"><code>sequenceDiagram
-    participant LLM as AI Assistant (e.g., Claude)
-    participant MCP as CGC MCP Server
-    participant DB as Graph Database
-
-    LLM-&gt;&gt;MCP: Call Tool: analyze_code_relationships(caller_chain)
-    MCP-&gt;&gt;MCP: Translate parameters to Cypher Query
-    MCP-&gt;&gt;DB: Execute Cypher Statement
-    DB--&gt;&gt;MCP: Return Node &amp; Edge Data
-    MCP-&gt;&gt;MCP: Format Result Snippets and Code Locations
-    MCP--&gt;&gt;LLM: Return Tool Output payload</code></pre>
+<p>Writes happen in batches and phases. A failed or cancelled job can leave committed graph data; indexing is not a single transaction for the entire repository. See <a href="../how-it-works/">how ingestion works</a> and the <a href="../graph-model/">graph model</a>.</p>
+<h2 id="storage">Storage</h2>
+<p>The backend factory in <code>core/__init__.py</code> chooses a database manager. Adapters expose compatible manager, driver, and session methods used by the writers and query engine.</p>
+<table>
+<thead>
+<tr>
+<th>Local engines</th>
+<th>Server connections</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FalkorDB Lite (<code>falkordb</code>)</td>
+<td>FalkorDB Remote (<code>falkordb-remote</code>)</td>
+</tr>
+<tr>
+<td>KuzuDB (<code>kuzudb</code>)</td>
+<td>Neo4j (<code>neo4j</code>)</td>
+</tr>
+<tr>
+<td>LadybugDB (<code>ladybugdb</code>)</td>
+<td>Nornic DB (<code>nornic</code>)</td>
+</tr>
+<tr>
+<td>Relate (<code>relate</code>)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Relate, LadybugDB and KuzuDB are native graph engines queried with Cypher. Relate is the default on Windows and Python 3.10/3.11; Linux/macOS with Python 3.12+ default to FalkorDB Lite, managed through a local worker. Server adapters use configured network connections. Query dialects, native dependencies, and ownership constraints differ; a shared interface does not establish full feature parity. See <a href="../backends/">Database Backends</a> and the <a href="../../guides/relate/">Relate guide</a>.</p>
+<p><a href="../../guides/contexts/">Contexts</a> select the workspace, backend, storage path, and context ignore file. Repository filters select data inside a store; they do not open another database.</p>
+<h2 id="interfaces">Interfaces</h2>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Entry point</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLI</td>
+<td><code>cgc</code> / <code>codegraphcontext</code></td>
+<td>Indexing, searches, analysis, reports, bundles, and configuration</td>
+</tr>
+<tr>
+<td>MCP server</td>
+<td><code>cgc mcp start</code></td>
+<td>Stdio protocol for a client-owned local process</td>
+</tr>
+<tr>
+<td>HTTP gateway</td>
+<td><code>cgc api start</code></td>
+<td>REST tool bridge and MCP Streamable HTTP; deprecated SSE transport remains available</td>
+</tr>
+<tr>
+<td>Local viewer</td>
+<td><code>cgc visualize</code></td>
+<td>Separate FastAPI server with graph endpoints and packaged React assets</td>
+</tr>
+<tr>
+<td>Hosted website</td>
+<td><a href="https://cgc.codes/">cgc.codes</a></td>
+<td>Landing pages, browser playground, registry, and hosted bundle requests</td>
+</tr>
+</tbody>
+</table>
+<p>MCP and REST reuse the Python tool schemas and handlers. The <a href="../../reference/mcp-catalog/">catalog</a> is generated from the registry on each documentation build. The local viewer and HTTP gateway are separate processes and do not automatically share an embedded database connection. Supported <code>list</code>/<code>stats</code> CLI reads can delegate to a matching local gateway; general write delegation is not provided.</p>
+<h2 id="website-parsing-and-hosted-generation">Website parsing and hosted generation</h2>
+<p>The website's browser worker uses <code>web-tree-sitter</code> WASM grammars and its own graph construction. It does not run the Python resolver or external SCIP toolchain. Its grammar set and file-intake filters differ from the Python parser registry.</p>
+<p>Hosted server indexing submits a public repository to the bundle-generation service. That workflow runs Python indexing and publishes a downloadable <code>.cgc</code> artifact. Browser parsing, server indexing, and loading a precomputed bundle have different execution and data flows. See <a href="../../guides/playground/">Website Playground</a>.</p>
       </div>
     </main>
   </div>

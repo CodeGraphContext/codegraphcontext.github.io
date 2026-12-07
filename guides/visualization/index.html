@@ -8,6 +8,8 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/guides/visualization/">
+      
       
         <link rel="prev" href="../migrate-between-backends/">
       
@@ -612,6 +614,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="../migrate-between-backends/"
           class="rw-sidebar__link ">
           Migrate Between Backends
@@ -654,6 +661,11 @@
           MCP Workflows
         </a>
         
+        <a href="../../cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="../../reference/mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -667,6 +679,11 @@
         <a href="../../reference/config/"
           class="rw-sidebar__link ">
           Configuration
+        </a>
+        
+        <a href="../../reference/config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="../../reference/troubleshooting/"
@@ -728,10 +745,12 @@
 <p>Start the local visualization server using the <code>visualize</code> command:</p>
 <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>visualize
 </code></pre></div>
-<p>By default, this command:
-1. Resolves the active database context.
-2. Launches a FastAPI web server on port <strong>8000</strong>.
-3. Opens your default web browser to <code>http://localhost:8000</code>.</p>
+<p>By default, this command:</p>
+<ol>
+<li>Resolves the active database context.</li>
+<li>Launches a FastAPI web server on port <strong>8000</strong>.</li>
+<li>Opens your default web browser to <code>http://localhost:8000</code>.</li>
+</ol>
 <h3 id="custom-port-repo-overrides">Custom Port &amp; Repo Overrides</h3>
 <p>Specify a custom port or target repository path when starting the server:</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Run server on port 9000 for a specific repository</span>

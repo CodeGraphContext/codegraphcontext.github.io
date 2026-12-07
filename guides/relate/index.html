@@ -8,6 +8,8 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/guides/relate/">
+      
       
         <link rel="prev" href="../contexts/">
       
@@ -612,6 +614,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="../migrate-between-backends/"
           class="rw-sidebar__link ">
           Migrate Between Backends
@@ -654,6 +661,11 @@
           MCP Workflows
         </a>
         
+        <a href="../../cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="../../reference/mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -667,6 +679,11 @@
         <a href="../../reference/config/"
           class="rw-sidebar__link ">
           Configuration
+        </a>
+        
+        <a href="../../reference/config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="../../reference/troubleshooting/"
@@ -725,7 +742,34 @@
 <p>Relate is an in-process Cypher database and CGC's default on Windows and Python
 3.10/3.11. A standard installation includes its driver in those environments.
 On Linux/macOS with Python 3.12+, install the extra to select it instead of the
-default FalkorDB Lite:</p>
+default FalkorDB Lite.</p>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Python 3.10 / 3.11</th>
+<th>Python 3.12+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows</td>
+<td>Relate (included)</td>
+<td>Relate (included)</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td>Relate (included)</td>
+<td>FalkorDB Lite; Relate via extra</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td>Relate (included)</td>
+<td>FalkorDB Lite; Relate via extra</td>
+</tr>
+</tbody>
+</table>
+<p>To explicitly select a persistent Relate graph:</p>
 <div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'codegraphcontext[relate]'</span>
 cgc<span class="w"> </span>--database<span class="w"> </span>relate<span class="w"> </span>--db-path<span class="w"> </span>./code-graph<span class="w"> </span>index<span class="w"> </span>./src
 cgc<span class="w"> </span>--database<span class="w"> </span>relate<span class="w"> </span>--db-path<span class="w"> </span>./code-graph<span class="w"> </span>analyze<span class="w"> </span>callers<span class="w"> </span>my_function
@@ -755,8 +799,9 @@ separate graphs rather than a non-default <code>graph_name</code>.</p>
 same Relate adapter. Configure the selected MCP process with
 <code>CGC_RUNTIME_DB_TYPE=relate</code> and optionally <code>CGC_RUNTIME_DB_PATH</code>.</p>
 <p>One connection-owning worker executes database work on its own thread; parser
-workers remain parallel. Managed indexing transactions run atomically and roll
-back on failure. Native values are detached before returning to callers.</p>
+workers remain parallel. Each managed indexing transaction runs atomically and
+rolls back on failure; a full repository index can span multiple transactions.
+Native values are detached before returning to callers.</p>
 <p>A persistent Relate store allows one writer. Pure-read CLI commands open a
 native read-only snapshot, so they can run beside a watcher or MCP writer.
 Existing local gateway discovery also supports Relate. A snapshot reflects the

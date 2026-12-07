@@ -8,6 +8,8 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/getting-started/installation/">
+      
       
         <link rel="prev" href="../prerequisites/">
       
@@ -612,6 +614,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../../guides/playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="../../guides/migrate-between-backends/"
           class="rw-sidebar__link ">
           Migrate Between Backends
@@ -654,6 +661,11 @@
           MCP Workflows
         </a>
         
+        <a href="../../cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="../../reference/mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -667,6 +679,11 @@
         <a href="../../reference/config/"
           class="rw-sidebar__link ">
           Configuration
+        </a>
+        
+        <a href="../../reference/config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="../../reference/troubleshooting/"
@@ -741,6 +758,32 @@
 <h2 id="2-database-driver-setup">2. Database Driver Setup</h2>
 <p>A standard CGC installation resolves the drivers permitted by its Python and platform dependency markers. Avoid independently upgrading native drivers past CGC's declared bounds; <a href="https://github.com/CodeGraphContext/CodeGraphContext/blob/main/pyproject.toml">pyproject.toml</a> is authoritative.</p>
 <p>On Windows and on Python 3.10/3.11, CGC includes and selects Relate by default. On Linux/macOS with Python 3.12+, CGC tries available FalkorDB Lite first. If Lite is unavailable there, it considers available KuzuDB and LadybugDB engines before configured graph servers. Kuzu is excluded from CGC installs on macOS/Windows with Python 3.14+, where Ladybug provides an embedded alternative. Saved choices and existing contexts are preserved. See <a href="../../concepts/backends/">Database Backends</a> and run <code>cgc doctor</code> to verify the actual engine.</p>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Python 3.10 / 3.11</th>
+<th>Python 3.12+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows</td>
+<td>Relate</td>
+<td>Relate</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td>Relate</td>
+<td>FalkorDB Lite</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td>Relate</td>
+<td>FalkorDB Lite</td>
+</tr>
+</tbody>
+</table>
 <p>Native parser grammars can require a first-use download. Prepare them before an offline demo using the <a href="../../reference/mcp-operating-notes/#first-use-grammars-and-offline-work">grammar cache guidance</a>.</p>
 <hr />
 <h2 id="3-configuring-the-default-backend">3. Configuring the Default Backend</h2>

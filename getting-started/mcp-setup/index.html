@@ -8,6 +8,8 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/getting-started/mcp-setup/">
+      
       
         <link rel="prev" href="../quickstart/">
       
@@ -612,6 +614,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../../guides/playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="../../guides/migrate-between-backends/"
           class="rw-sidebar__link ">
           Migrate Between Backends
@@ -654,6 +661,11 @@
           MCP Workflows
         </a>
         
+        <a href="../../cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="../../reference/mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -667,6 +679,11 @@
         <a href="../../reference/config/"
           class="rw-sidebar__link ">
           Configuration
+        </a>
+        
+        <a href="../../reference/config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="../../reference/troubleshooting/"
@@ -722,91 +739,96 @@
       <!-- The actual markdown content -->
       <div class="rw-main-content md-typeset">
         <h1 id="model-context-protocol-setup">Model Context Protocol Setup</h1>
-<p>CodeGraphContext (CGC) implements the Model Context Protocol (MCP). This enables LLM-powered applications and IDE extensions to discover and invoke tools that fetch context directly from your code graph.</p>
-<hr />
-<h2 id="1-automated-setup-recommended">1. Automated Setup (Recommended)</h2>
-<p>CGC includes an interactive wizard that detects supported IDEs and applications on your system and configures their MCP client settings automatically.</p>
-<p>Run the wizard from your terminal:</p>
+<p>CGC exposes graph search, analysis, indexing, and management tools through MCP. For local clients, use the stdio launch command <code>cgc mcp start</code>. For a network client, use the <a href="../../reference/api/">HTTP gateway</a>.</p>
+<h2 id="automated-setup">Automated setup</h2>
+<p>Install CGC in the environment where the client will run it, then launch:</p>
 <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>mcp<span class="w"> </span>setup
 </code></pre></div>
-<p>The wizard will locate configuration files for Claude Desktop, Cursor, and other compatible environments, and request permission to add CodeGraphContext as a local tool provider.</p>
-<hr />
-<h2 id="2-manual-client-configuration">2. Manual Client Configuration</h2>
-<p>If you prefer to configure your workspace manually, refer to the client configurations below.</p>
-<h3 id="claude-desktop">Claude Desktop</h3>
-<p>To configure Claude Desktop to run the local CGC server, add a configuration entry to the <code>claude_desktop_config.json</code> file.</p>
-<h4 id="configuration-file-locations">Configuration File Locations:</h4>
-<ul>
-<li><strong>Linux</strong>: <code>~/.config/Claude/claude_desktop_config.json</code></li>
-<li><strong>macOS</strong>: <code>~/Library/Application Support/Claude/claude_desktop_config.json</code></li>
-<li><strong>Windows</strong>: <code>%APPDATA%\Claude\claude_desktop_config.json</code></li>
-</ul>
-<h4 id="configuration-schema">Configuration Schema:</h4>
-<p>Add the following key under the <code>mcpServers</code> object:</p>
+<p>The wizard generates a reference <code>mcp.json</code> in the current directory and offers client configuration for its supported integrations. Review the generated command, environment, database choice, and destination. Client formats change independently of CGC; if the installed client does not recognize the generated entry, use its current vendor instructions below.</p>
+<p>The generated file can contain database credentials copied into its <code>env</code> object. Keep it out of source control when it contains private configuration. An embedded database does not require Neo4j credentials.</p>
+<h2 id="local-launch-configuration">Local launch configuration</h2>
+<p>For clients that use an <code>mcpServers</code> object, such as Cursor and Claude Desktop, merge this entry into the existing client configuration:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">"codegraphcontext"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"CodeGraphContext"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">      </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cgc"</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"mcp"</span><span class="p">,</span><span class="w"> </span><span class="s2">"start"</span><span class="p">]</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
-<p><em>Note: If you are running CGC in an isolated virtual environment or using <code>uvx</code>, adjust the command accordingly (e.g., using <code>uvx codegraphcontext mcp start</code>).</em></p>
-<hr />
-<h3 id="cursor-ide">Cursor IDE</h3>
-<p>Cursor supports local MCP servers via direct process execution:</p>
-<ol>
-<li>Open <strong>Cursor Settings</strong> (Preferences / Settings -&gt; Features -&gt; MCP).</li>
-<li>Click <strong>+ Add New MCP Server</strong>.</li>
-<li>Fill in the fields:</li>
-<li><strong>Name</strong>: <code>CodeGraphContext</code></li>
-<li><strong>Type</strong>: <code>command</code></li>
-<li><strong>Command</strong>: <code>cgc mcp start</code></li>
-<li>Click <strong>Save</strong>.</li>
-</ol>
-<hr />
-<h3 id="opencode">OpenCode</h3>
-<p>OpenCode manages MCP in its own UI. Follow the vendor's guide at <a href="https://opencode.ai/docs/ko/mcp-servers/#_top">OpenCode MCP servers</a> to register a stdio server.</p>
-<p>Use the following configuration details:
-- <strong>Type</strong>: <code>stdio</code>
-- <strong>Command</strong>: <code>cgc</code>
-- <strong>Arguments</strong>: <code>mcp start</code></p>
-<p><em>Note: Ensure your database credentials and configurations match what <code>cgc mcp setup</code> generated (usually in <code>~/.codegraphcontext/.env</code>).</em></p>
-<hr />
-<h3 id="vs-code-via-continue-extension">VS Code (via Continue extension)</h3>
-<p>If you use VS Code with the <a href="https://continue.dev">Continue.dev</a> plugin:</p>
-<ol>
-<li>Open your Continue configuration file (<code>~/.continue/config.json</code>).</li>
-<li>Add the server details inside the <code>contextProviders</code> or <code>mcp</code> settings array:</li>
-</ol>
+<p>Use the absolute path to <code>cgc</code> if the client does not inherit your shell's <code>PATH</code>. For a virtual environment, this is its <code>bin/cgc</code> on Unix or <code>Scripts/cgc.exe</code> on Windows. A <code>pipx</code> installation also exposes a <code>cgc</code> executable; it does not require adding a <code>pipx run</code> wrapper or unrelated server credentials.</p>
+<p>For execution through uv, the server entry can instead use:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"mcp"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nt">"codegraphcontext"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"CodeGraphContext"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"uvx"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"codegraphcontext"</span><span class="p">,</span><span class="w"> </span><span class="s2">"mcp"</span><span class="p">,</span><span class="w"> </span><span class="s2">"start"</span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>The client normally starts and owns the process. Running another <code>cgc mcp start</code> in a terminal starts a separate server; it does not connect that terminal to the client's session and can contend for the same embedded store.</p>
+<h2 id="client-destinations">Client destinations</h2>
+<table>
+<thead>
+<tr>
+<th>Client</th>
+<th>Configuration guidance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cursor</td>
+<td>Project <code>.cursor/mcp.json</code> or user <code>~/.cursor/mcp.json</code>; uses <code>mcpServers</code>. See <a href="https://cursor.com/guides/coding-agent-mcp">Cursor's MCP guide</a>.</td>
+</tr>
+<tr>
+<td>Claude Desktop</td>
+<td>Open the app's developer MCP configuration and add the local server entry. Use the app's configuration destination and restart/reload it after editing.</td>
+</tr>
+<tr>
+<td>VS Code</td>
+<td>Use <strong>MCP: Add Server</strong> and select a stdio command. Current Copilot and editor-managed configurations have different destinations and schemas; see the <a href="https://code.visualstudio.com/docs/agents/reference/mcp-configuration">configuration reference</a>.</td>
+</tr>
+<tr>
+<td>OpenCode</td>
+<td>Add a local server with <code>opencode mcp add CodeGraphContext -- cgc mcp start</code>. Current configuration uses <code>mcp.servers</code> and a command array; see <a href="https://opencode.ai/docs/mcp-servers">OpenCode MCP servers</a>.</td>
+</tr>
+<tr>
+<td>Other clients</td>
+<td>Configure a local stdio server whose executable is <code>cgc</code> and arguments are <code>mcp</code>, <code>start</code>, using that client's schema.</td>
+</tr>
+</tbody>
+</table>
+<p>For VS Code's <strong>editor-managed</strong> <code>.vscode/mcp.json</code> format, the entry is:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"servers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"CodeGraphContext"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"stdio"</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cgc"</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"mcp"</span><span class="p">,</span><span class="w"> </span><span class="s2">"start"</span><span class="p">]</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
-<hr />
-<h2 id="3-verifying-tool-connectivity">3. Verifying Tool Connectivity</h2>
-<p>After restarting your IDE or Claude Desktop app, verify that the 21 MCP tools are active. You should see commands like:</p>
+<p>Do not place this <code>servers</code> object into a client expecting <code>mcpServers</code>. VS Code's current portable Copilot configuration uses <code>mcpServers</code>; the vendor reference explains which file the active harness reads.</p>
+<h2 id="verify-connectivity">Verify connectivity</h2>
+<p>Reload the client's MCP connection and inspect its tool list. The connected server's <code>tools/list</code> is authoritative. The <a href="../../reference/mcp-catalog/">generated catalog</a> documents the source registry without relying on a manually maintained tool count.</p>
+<p>A useful first session is:</p>
+<ol>
+<li>Call <code>add_code_to_graph</code> with an absolute <code>repo_path</code> accessible to the server.</li>
+<li>Poll <code>check_job_status</code> until the job completes or fails.</li>
+<li>Call <code>find_code</code> for a known symbol in that repository.</li>
+<li>Call <code>analyze_code_relationships</code> for a known caller or call chain, checking the returned source paths.</li>
+</ol>
+<p>See <a href="../../reference/mcp/">MCP workflows</a> and the <a href="../../cookbook/">cookbook</a> for exact arguments. Repository filtering and database-context selection are different: <code>repo_path</code> filters the active store; <code>switch_context</code> changes stores.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
 <ul>
-<li><code>find_code</code> (Keyword search across symbols and file contents)</li>
-<li><code>analyze_code_relationships</code> (Lookup callers, callees, and inheritance paths)</li>
-<li><code>execute_cypher_query</code> (Execute direct database Cypher statements)</li>
+<li><strong>Executable missing:</strong> run <code>command -v cgc</code> on Unix or <code>where cgc</code> in Windows Command Prompt, then use that absolute executable path.</li>
+<li><strong>Server exits:</strong> run <code>cgc mcp start</code> manually to inspect startup errors. A healthy stdio server waits for protocol input; it does not open a chat interface.</li>
+<li><strong>No tools or wrong arguments:</strong> inspect client logs, disabled-tool settings, and the installed server's <code>tools/list</code>.</li>
+<li><strong>No data:</strong> check the selected backend/context and wait for indexing completion. See <a href="../../reference/config/">configuration</a> and <a href="../../reference/mcp-operating-notes/#memory-response-limits-and-ownership">process ownership</a>.</li>
 </ul>
-<p>You can verify it by prompting the assistant:</p>
-<blockquote>
-<p>"Analyze the call path between the <code>process_data</code> and <code>db_commit</code> functions in my current codebase."</p>
-</blockquote>
-<hr />
-<h2 id="4-connection-troubleshooting">4. Connection Troubleshooting</h2>
-<p>If the tools do not load:
-1. <strong>Command Resolution</strong>: Verify that the <code>cgc</code> command is present in your system's global <code>PATH</code>. If you installed via a virtual environment, use the absolute path to the executable (e.g., <code>/usr/local/bin/cgc</code> or <code>/home/user/.local/bin/cgc</code>).
-2. <strong>Process Integrity</strong>: Test starting the server manually in your shell by running <code>cgc mcp start</code>. It should listen on standard input/output (stdin/stdout) for JSON-RPC messages and not exit immediately.
-3. <strong>Database Selection</strong>: Ensure your default database is configured and has indexed data. Run <code>cgc doctor</code> to verify configuration.</p>
       </div>
     </main>
   </div>

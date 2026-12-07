@@ -8,8 +8,10 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/guides/migrate-between-backends/">
       
-        <link rel="prev" href="../bundles/">
+      
+        <link rel="prev" href="../playground/">
       
       
         <link rel="next" href="../visualization/">
@@ -612,6 +614,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="./"
           class="rw-sidebar__link rw-sidebar__link--active">
           Migrate Between Backends
@@ -654,6 +661,11 @@
           MCP Workflows
         </a>
         
+        <a href="../../cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="../../reference/mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -667,6 +679,11 @@
         <a href="../../reference/config/"
           class="rw-sidebar__link ">
           Configuration
+        </a>
+        
+        <a href="../../reference/config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="../../reference/troubleshooting/"
@@ -733,7 +750,7 @@ backend; migration does not retire a backend or change your configured default.<
 source with the engine's normal backup procedure before starting. Opening the
 source through CGC can apply normal schema compatibility updates.</p>
 <p>Install CGC and the relevant database drivers. For an embedded backend
-(<code>kuzudb</code>, <code>ladybugdb</code>, or <code>falkordb</code>), supply the exact source and target paths.
+(<code>relate</code>, <code>kuzudb</code>, <code>ladybugdb</code>, or <code>falkordb</code>), supply the exact source and target paths.
 The source must exist, and the paths must be separate, including through
 symlinks. Storage formats are engine-specific: pointing LadybugDB at an existing
 KuzuDB store does not migrate it.</p>
@@ -756,6 +773,15 @@ credentials already configured:</p>
 <span class="w">  </span>--from<span class="w"> </span>ladybugdb<span class="w"> </span>--source-path<span class="w"> </span>/data/cgc/ladybugdb<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--to<span class="w"> </span>neo4j
 </code></pre></div>
+<p>To move an existing KuzuDB graph to Relate, use a new target directory:</p>
+<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>bundle<span class="w"> </span>migrate<span class="w"> </span>./graph-to-relate.cgc<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--from<span class="w"> </span>kuzudb<span class="w"> </span>--source-path<span class="w"> </span>/data/cgc/kuzudb<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--to<span class="w"> </span>relate<span class="w"> </span>--target-path<span class="w"> </span>/data/cgc/relate
+</code></pre></div>
+<p>Relate is installed by default on Windows and Python 3.10/3.11; on Linux/macOS
+with Python 3.12+, install <code>codegraphcontext[relate]</code> first. Changing the default
+backend alone preserves existing context choices and does not perform this migration.
+See the <a href="../relate/">Relate guide</a> for storage and process ownership.</p>
 <p>The output must be a new <code>.cgc</code> file outside both embedded database paths. An
 existing bundle is never overwritten. Migration copies the complete graph and
 preserves stored repository paths. Source export and target import run in
@@ -777,7 +803,7 @@ or pointing an MCP context at it:</p>
 <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>bundle<span class="w"> </span>inspect<span class="w"> </span>./graph-migration.cgc
 cgc<span class="w"> </span>--database<span class="w"> </span>ladybugdb<span class="w"> </span>--db-path<span class="w"> </span>/data/cgc/ladybugdb<span class="w"> </span>list
 cgc<span class="w"> </span>--database<span class="w"> </span>ladybugdb<span class="w"> </span>--db-path<span class="w"> </span>/data/cgc/ladybugdb<span class="w"> </span>stats
-cgc<span class="w"> </span>--database<span class="w"> </span>ladybugdb<span class="w"> </span>--db-path<span class="w"> </span>/data/cgc/ladybugdb<span class="w"> </span>cypher<span class="w"> </span><span class="se">\</span>
+cgc<span class="w"> </span>--database<span class="w"> </span>ladybugdb<span class="w"> </span>--db-path<span class="w"> </span>/data/cgc/ladybugdb<span class="w"> </span>query<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span><span class="s1">'MATCH ()-[r]-&gt;() RETURN count(r) AS relationships'</span>
 </code></pre></div>
 <p>Compare repositories, node and relationship counts, and representative code

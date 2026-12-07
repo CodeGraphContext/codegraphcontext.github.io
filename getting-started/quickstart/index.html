@@ -8,6 +8,8 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/getting-started/quickstart/">
+      
       
         <link rel="prev" href="../installation/">
       
@@ -612,6 +614,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../../guides/playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="../../guides/migrate-between-backends/"
           class="rw-sidebar__link ">
           Migrate Between Backends
@@ -654,6 +661,11 @@
           MCP Workflows
         </a>
         
+        <a href="../../cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="../../reference/mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -667,6 +679,11 @@
         <a href="../../reference/config/"
           class="rw-sidebar__link ">
           Configuration
+        </a>
+        
+        <a href="../../reference/config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="../../reference/troubleshooting/"
@@ -723,22 +740,29 @@
       <div class="rw-main-content md-typeset">
         <h1 id="quickstart-guide">Quickstart Guide</h1>
 <p>This guide describes how to index a local repository and run your first code structure analysis queries.</p>
+<p>With no configured backend, Windows and Python 3.10/3.11 use Relate; Linux/macOS
+with Python 3.12+ use FalkorDB Lite. Saved backend choices and existing contexts
+keep their engine. See the <a href="../installation/#2-database-driver-setup">installation matrix</a>
+or <a href="../../guides/relate/">Relate setup</a> before choosing a different backend.</p>
 <hr />
 <h2 id="1-index-the-repository">1. Index the Repository</h2>
 <p>Navigate to the root directory of the codebase you want to index. Run the <code>index</code> command to scan the codebase and populate the code graph.</p>
 <div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/path/to/your/repository
 cgc<span class="w"> </span>index
 </code></pre></div>
+<p>An already-indexed repository can be skipped when its discovered file count is satisfied. Use <code>cgc update .</code> to rebuild it after changes, or keep a watcher running. <code>cgc index . --force</code> explicitly deletes and rebuilds the repository index.</p>
 <p>CGC scans your files, respects your <code>.gitignore</code> and <code>.cgcignore</code> configurations, runs Tree-sitter parsers to extract code elements, and links relationships.</p>
 <hr />
 <h2 id="2-inspect-ingestion-statistics">2. Inspect Ingestion Statistics</h2>
 <p>Verify the indexed code structure by viewing database statistics:</p>
 <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>stats
 </code></pre></div>
-<p>The command returns metrics showing:
-- Total number of files parsed
-- Count of code nodes (functions, classes, modules)
-- Count of resolved relationships (Containment, Invocations, Imports, Variables)</p>
+<p>The command returns metrics showing:</p>
+<ul>
+<li>Total number of files parsed</li>
+<li>Count of code nodes (functions, classes, modules)</li>
+<li>Count of resolved relationships (Containment, Invocations, Imports, Variables)</li>
+</ul>
 <hr />
 <h2 id="3-query-symbol-relationships">3. Query Symbol Relationships</h2>
 <p>Query the ingested graph relationships from the terminal. For example, to identify all callers of a function named <code>handle_request</code>:</p>

@@ -8,6 +8,8 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/contributing_languages/">
+      
       
         <link rel="prev" href="../contributing/">
       
@@ -612,6 +614,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../guides/playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="../guides/migrate-between-backends/"
           class="rw-sidebar__link ">
           Migrate Between Backends
@@ -654,6 +661,11 @@
           MCP Workflows
         </a>
         
+        <a href="../cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="../reference/mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -667,6 +679,11 @@
         <a href="../reference/config/"
           class="rw-sidebar__link ">
           Configuration
+        </a>
+        
+        <a href="../reference/config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="../reference/troubleshooting/"
@@ -722,87 +739,176 @@
       <!-- The actual markdown content -->
       <div class="rw-main-content md-typeset">
         <h1 id="adding-language-support">Adding Language Support</h1>
-<p>This guide outlines the steps required to add parsing support for a new programming language to CodeGraphContext.</p>
-<hr />
-<h2 id="1-architectural-integration">1. Architectural Integration</h2>
-<p>CGC uses a modular parsing system based on Tree-sitter:</p>
-<ol>
-<li><strong><code>TreeSitterParser</code> (<code>graph_builder.py</code>)</strong>: The primary generic wrapper that dispatches files to specific language sub-parsers.</li>
-<li><strong>Language Parser Modules (<code>src/codegraphcontext/tools/languages/</code>)</strong>: Individual python modules containing:</li>
-<li>Tree-sitter AST tags queries (<code>&lt;LANG&gt;_QUERIES</code>).</li>
-<li>A <code>&lt;Lang&gt;TreeSitterParser</code> class inheriting from the parser interface.</li>
-<li>A <code>pre_scan_&lt;lang&gt;</code> method for rapid initial symbol caching.</li>
-<li><strong><code>GraphBuilder</code></strong>: Dispatches files to language parsers, resolves imports, and feeds nodes/relationships to the persistence drivers.</li>
-</ol>
-<hr />
-<h2 id="2-step-by-step-implementation">2. Step-by-Step Implementation</h2>
-<h3 id="step-a-create-the-language-parser-module">Step A: Create the Language Parser Module</h3>
-<p>Create a new file under <code>src/codegraphcontext/tools/languages/</code> (e.g., <code>typescript.py</code>).</p>
-<p>Add standard parser imports:
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">List</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">codegraphcontext.tools.languages.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseParser</span>
-</code></pre></div></p>
-<h3 id="step-b-define-ast-tag-queries">Step B: Define AST Tag Queries</h3>
-<p>AST tags are parsed using Tree-sitter query expressions. Define queries to target:
-- <strong><code>functions</code></strong>: Standard functions, methods, arrow assignments.
-- <strong><code>classes</code></strong>: Class and interface boundaries.
-- <strong><code>imports</code></strong>: Syntax specifying external file or module dependencies.
-- <strong><code>calls</code></strong>: Function or method invocations.
-- <strong><code>variables</code></strong>: Variable declarations and assignments.</p>
-<p><em>Tip: Use the CLI <code>tree-sitter parse</code> tool to inspect a sample source file's Concrete Syntax Tree (CST) and locate the correct node name keys.</em></p>
-<h3 id="step-c-implement-the-parser-class">Step C: Implement the Parser Class</h3>
-<p>Inherit from the base parser and implement AST extraction routines:</p>
-<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">TypescriptTreeSitterParser</span><span class="p">(</span><span class="n">BaseParser</span><span class="p">):</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">generic_parser</span><span class="p">):</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">generic_parser</span><span class="p">,</span> <span class="s2">"typescript"</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">queries</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">load_queries</span><span class="p">()</span>
+<h2 id="supported-languages-and-formats">Supported languages and formats</h2>
+<p>The Python engine's file-extension registry is in <code>tools/graph_builder.py</code>; language dispatch is in <code>tools/tree_sitter_parser.py</code>. This table describes that engine, not the website's smaller browser/WASM parser.</p>
+<!-- language-registry:start -->
+<table>
+<thead>
+<tr>
+<th>Parser key</th>
+<th>Language / format</th>
+<th>Registered extensions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>python</code></td>
+<td>Python</td>
+<td><code>.py</code>, <code>.ipynb</code></td>
+</tr>
+<tr>
+<td><code>javascript</code></td>
+<td>JavaScript</td>
+<td><code>.js</code>, <code>.jsx</code>, <code>.mjs</code>, <code>.cjs</code></td>
+</tr>
+<tr>
+<td><code>go</code></td>
+<td>Go</td>
+<td><code>.go</code></td>
+</tr>
+<tr>
+<td><code>typescript</code></td>
+<td>TypeScript</td>
+<td><code>.ts</code>, <code>.mts</code>, <code>.cts</code>, <code>.d.ts</code></td>
+</tr>
+<tr>
+<td><code>tsx</code></td>
+<td>TSX</td>
+<td><code>.tsx</code></td>
+</tr>
+<tr>
+<td><code>cpp</code></td>
+<td>C++</td>
+<td><code>.cpp</code>, <code>.h</code>, <code>.hpp</code>, <code>.hh</code></td>
+</tr>
+<tr>
+<td><code>rust</code></td>
+<td>Rust</td>
+<td><code>.rs</code></td>
+</tr>
+<tr>
+<td><code>c</code></td>
+<td>C</td>
+<td><code>.c</code></td>
+</tr>
+<tr>
+<td><code>java</code></td>
+<td>Java</td>
+<td><code>.java</code></td>
+</tr>
+<tr>
+<td><code>ruby</code></td>
+<td>Ruby</td>
+<td><code>.rb</code></td>
+</tr>
+<tr>
+<td><code>c_sharp</code></td>
+<td>C#</td>
+<td><code>.cs</code></td>
+</tr>
+<tr>
+<td><code>php</code></td>
+<td>PHP</td>
+<td><code>.php</code></td>
+</tr>
+<tr>
+<td><code>kotlin</code></td>
+<td>Kotlin</td>
+<td><code>.kt</code></td>
+</tr>
+<tr>
+<td><code>scala</code></td>
+<td>Scala</td>
+<td><code>.scala</code>, <code>.sc</code></td>
+</tr>
+<tr>
+<td><code>swift</code></td>
+<td>Swift</td>
+<td><code>.swift</code></td>
+</tr>
+<tr>
+<td><code>haskell</code></td>
+<td>Haskell</td>
+<td><code>.hs</code></td>
+</tr>
+<tr>
+<td><code>dart</code></td>
+<td>Dart</td>
+<td><code>.dart</code></td>
+</tr>
+<tr>
+<td><code>perl</code></td>
+<td>Perl</td>
+<td><code>.pl</code>, <code>.pm</code></td>
+</tr>
+<tr>
+<td><code>lua</code></td>
+<td>Lua</td>
+<td><code>.lua</code></td>
+</tr>
+<tr>
+<td><code>elixir</code></td>
+<td>Elixir</td>
+<td><code>.ex</code>, <code>.exs</code></td>
+</tr>
+<tr>
+<td><code>elisp</code></td>
+<td>Emacs Lisp</td>
+<td><code>.el</code></td>
+</tr>
+<tr>
+<td><code>solidity</code></td>
+<td>Solidity</td>
+<td><code>.sol</code></td>
+</tr>
+<tr>
+<td><code>html</code></td>
+<td>HTML</td>
+<td><code>.html</code></td>
+</tr>
+<tr>
+<td><code>css</code></td>
+<td>CSS</td>
+<td><code>.css</code></td>
+</tr>
+<tr>
+<td><code>svelte</code></td>
+<td>Svelte</td>
+<td><code>.svelte</code></td>
+</tr>
+<tr>
+<td><code>vue</code></td>
+<td>Vue</td>
+<td><code>.vue</code></td>
+</tr>
+<tr>
+<td><code>hcl</code></td>
+<td>HCL</td>
+<td><code>.tf</code>, <code>.tfvars</code>, <code>.hcl</code></td>
+</tr>
+</tbody>
+</table>
+<!-- language-registry:end -->
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">parse</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">is_dependency</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-        <span class="n">content</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span>
-        <span class="n">tree</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="nb">bytes</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="s2">"utf8"</span><span class="p">))</span>
-
-        <span class="c1"># Populate and return standardized AST data structures</span>
-        <span class="k">return</span> <span class="p">{</span>
-            <span class="s2">"functions"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find_functions</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">content</span><span class="p">),</span>
-            <span class="s2">"classes"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find_classes</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">content</span><span class="p">),</span>
-            <span class="s2">"calls"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find_calls</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">content</span><span class="p">),</span>
-            <span class="s2">"imports"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find_imports</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">content</span><span class="p">),</span>
-            <span class="s2">"variables"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find_variables</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">content</span><span class="p">),</span>
-        <span class="p">}</span>
-</code></pre></div>
-<h3 id="step-d-implement-the-fast-pre-scan">Step D: Implement the Fast Pre-Scan</h3>
-<p>Define a fast pre-scan routine to map declaration locations before linking call relationships:</p>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">pre_scan_typescript</span><span class="p">(</span><span class="n">files</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Path</span><span class="p">],</span> <span class="n">parser_wrapper</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">]:</span>
-    <span class="c1"># Returns a dictionary mapping class/function symbol names to file paths.</span>
-    <span class="o">...</span>
-</code></pre></div>
-<h3 id="step-e-register-the-parser">Step E: Register the Parser</h3>
-<p>Map the file extension to the new parser class in <code>parser_factory.py</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># Map extension inside the registry</span>
-<span class="n">SUPPORTED_LANGUAGES</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">".ts"</span><span class="p">:</span> <span class="s2">"typescript"</span><span class="p">,</span>
-    <span class="s2">".tsx"</span><span class="p">:</span> <span class="s2">"typescript"</span><span class="p">,</span>
-<span class="p">}</span>
-</code></pre></div>
-<hr />
-<h2 id="3-verification-diagnostic-queries">3. Verification &amp; Diagnostic Queries</h2>
-<p>Once the parser is registered, verify graph extraction using sample source files:</p>
+<p>Python includes Jupyter notebook cell ingestion. Maven <code>pom.xml</code> and Gradle build metadata are handled by separate build extraction passes. Other configuration/text files can receive minimal <code>File</code> nodes without language-level symbol extraction. Supported declarations and relationships vary by language and source construct.</p>
+<h2 id="add-or-extend-a-parser">Add or extend a parser</h2>
 <ol>
-<li><strong>Index a test codebase</strong>:
-   <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>index<span class="w"> </span>./tests/fixtures/sample_ts_project/<span class="w"> </span>--force
-</code></pre></div></li>
-<li><strong>Execute verification queries using Cypher</strong>:</li>
-<li>Verify files are parsed:
-     <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>query<span class="w"> </span><span class="s2">"MATCH (f:File) RETURN f.path, f.language"</span>
-</code></pre></div></li>
-<li>Verify functions are identified:
-     <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>query<span class="w"> </span><span class="s2">"MATCH (f:File)-[:CONTAINS]-&gt;(fn:Function) RETURN f.path, fn.name"</span>
-</code></pre></div></li>
-<li>Verify caller links:
-     <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>query<span class="w"> </span><span class="s2">"MATCH (caller:Function)-[:CALLS]-&gt;(callee:Function) RETURN caller.name, callee.name"</span>
-</code></pre></div></li>
+<li><strong>Inspect a nearby implementation</strong> in <code>src/codegraphcontext/tools/languages/</code>. Language query strings generally live in that module. Parsers wrap <code>TreeSitterParser</code> and return standardized records; there is no common <code>BaseParser</code> class or <code>parser_factory.py</code> to extend.</li>
+<li><strong>Add the language module</strong>, defining its queries, extraction, source coordinates, scope handling, and <code>parse(path, is_dependency=False, **kwargs)</code> behavior. Use the existing language modules as the implementation contract rather than a generic pseudocode base class.</li>
+<li><strong>Register dispatch</strong> in <code>LANGUAGE_PARSER_MAP</code> inside <code>tools/tree_sitter_parser.py</code>. Add the file extensions in <code>GraphBuilder.parsers</code>, and update grammar/extension mappings in <code>utils/tree_sitter_manager.py</code>. Verify discovery and any SCIP extension mapping separately.</li>
+<li><strong>Add pre-scan/resolution integration where needed</strong> in <code>tools/indexing/</code>. Extracted syntax alone is not proof of correct cross-file calls or inheritance.</li>
+<li><strong>Add source fixtures and regression coverage</strong> under <code>tests/fixtures/sample_projects/</code>, <code>tests/unit/parsers/</code>, and relevant integration tests. Include ambiguity, absent targets, nested declarations, and update/delete behavior.</li>
+<li><strong>Check storage parity</strong> against the semantic contract in <code>tools/indexing/schema_contract.py</code> and the embedded schema in <code>core/embedded_schema.py</code>. Run native backend tests in separate processes.</li>
+<li><strong>Update this table and the README</strong>, then run the <a href="https://github.com/CodeGraphContext/CodeGraphContext/blob/main/docs/UPDATING_DOCS.md">documentation checks</a>. Website WASM support requires its own grammar and parser work.</li>
 </ol>
+<h2 id="verification-and-diagnostic-queries">Verification and diagnostic queries</h2>
+<p>Index a known fixture in an isolated store, then check actual definitions and relationships:</p>
+<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>--database<span class="w"> </span>kuzudb<span class="w"> </span>--db-path<span class="w"> </span>/tmp/cgc-language-check<span class="w"> </span>index<span class="w"> </span>tests/fixtures/sample_projects/sample_project
+cgc<span class="w"> </span>--database<span class="w"> </span>kuzudb<span class="w"> </span>--db-path<span class="w"> </span>/tmp/cgc-language-check<span class="w"> </span>query<span class="w"> </span><span class="s2">"MATCH (f:File) RETURN f.path, f.language LIMIT 20"</span>
+cgc<span class="w"> </span>--database<span class="w"> </span>kuzudb<span class="w"> </span>--db-path<span class="w"> </span>/tmp/cgc-language-check<span class="w"> </span>query<span class="w"> </span><span class="s2">"MATCH (f:Function) RETURN f.name, f.path, f.line_number LIMIT 20"</span>
+cgc<span class="w"> </span>--database<span class="w"> </span>kuzudb<span class="w"> </span>--db-path<span class="w"> </span>/tmp/cgc-language-check<span class="w"> </span>query<span class="w"> </span><span class="s2">"MATCH (a:Function)-[:CALLS]-&gt;(b:Function) RETURN a.name, b.name LIMIT 20"</span>
+</code></pre></div>
+<p>Use a fresh path for each independent test. Choose another supported backend when a Kuzu driver is unavailable for the interpreter/platform.</p>
 <h3 id="emacs-lisp-smoke-check">Emacs Lisp smoke check</h3>
 <p>Emacs Lisp support uses the <code>elisp</code> grammar already distributed by <code>tree-sitter-language-pack</code>; no external Emacs process or manual grammar compilation is required for the Tree-sitter path.</p>
 <p>To smoke-test the checked-in two-file fixture against an isolated Kuzu database:</p>

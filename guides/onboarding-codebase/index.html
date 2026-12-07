@@ -8,6 +8,8 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/guides/onboarding-codebase/">
+      
       
         <link rel="prev" href="../datasource-indexing/">
       
@@ -211,7 +213,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#developer-onboarding-code-tour" class="md-skip">
+        <a href="#developer-onboarding-and-code-tour" class="md-skip">
           Skip to content
         </a>
       
@@ -612,6 +614,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="../migrate-between-backends/"
           class="rw-sidebar__link ">
           Migrate Between Backends
@@ -654,6 +661,11 @@
           MCP Workflows
         </a>
         
+        <a href="../../cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="../../reference/mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -667,6 +679,11 @@
         <a href="../../reference/config/"
           class="rw-sidebar__link ">
           Configuration
+        </a>
+        
+        <a href="../../reference/config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="../../reference/troubleshooting/"
@@ -721,69 +738,138 @@
 
       <!-- The actual markdown content -->
       <div class="rw-main-content md-typeset">
-        <h1 id="developer-onboarding-code-tour">Developer Onboarding &amp; Code Tour</h1>
-<p>Welcome to the CodeGraphContext (CGC) developer portal. This guide details the structural layout of the repository to help new contributors navigate the codebase, understand the interactions between components, and locate files when debugging or extending features.</p>
-<hr />
-<h2 id="repository-directory-layout">Repository Directory Layout</h2>
-<p>The root workspace contains the following directories:</p>
-<div class="highlight"><pre><span></span><code>CodeGraphContext/
-├── src/                    &lt;-- Core Python application source code
-│   └── codegraphcontext/   &lt;-- Primary package namespace
-├── website/                &lt;-- React-based force-directed graph visualizer UI
-├── docs/                   &lt;-- MkDocs documentation source files and themes
-├── tests/                  &lt;-- Unit, integration, and parser test suites
-├── scripts/                &lt;-- Maintainer scripts, build helpers, and language updates
-├── k8s/                    &lt;-- Kubernetes deployment descriptors and manifests
-└── organizer/              &lt;-- Research drafts, roadmaps, and feature experiments
-</code></pre></div>
-<hr />
-<h2 id="codebase-component-tour">Codebase Component Tour</h2>
-<h3 id="1-the-core-engine-srccodegraphcontext">1. The Core Engine (<code>src/codegraphcontext/</code>)</h3>
-<p>This directory houses the engine execution layers:</p>
-<ul>
-<li><strong><code>cli/</code></strong>: Contains the Typer-based command-line definition files. Subcommands like <code>cgc index</code>, <code>cgc watch</code>, and <code>cgc analyze</code> map their arguments here.</li>
-<li><strong><code>core/</code></strong>: Houses the database abstraction layers. Database files like <code>database_kuzu.py</code>, <code>database_ladybug.py</code>, <code>database_falkor.py</code>, and <code>database_neo4j.py</code> inherit from a unified database driver interface class.</li>
-<li><strong><code>tools/languages/</code></strong>: Standardizes language parsing classes. Contains Tree-sitter tag query files (e.g., <code>queries/python/tags.scm</code>) and logic to parse classes, functions, and inheritances.</li>
-<li><strong><code>tools/handlers/</code></strong>: Implements individual handler logics for each Model Context Protocol (MCP) tool. The main server file (<code>server.py</code>) delegates incoming JSON-RPC calls to these specialized handler modules.</li>
-<li><strong><code>core/watcher.py</code></strong>: Integrates the <code>watchdog</code> monitoring library to schedule incremental index re-scans.</li>
-<li><strong><code>graph_builder.py</code></strong>: Coordinates multi-threaded ingestion, links call references, and batches insertions to the active database backend.</li>
-</ul>
-<h3 id="2-the-interactive-visualizer-ui-website">2. The Interactive Visualizer UI (<code>website/</code>)</h3>
-<p>A self-contained React project that runs the graphical visualization console.</p>
-<ul>
-<li><strong><code>src/components/CodeGraphViewer.tsx</code></strong>: Uses <code>react-force-graph</code> to render nodes and relationships in a 2D/3D interface.</li>
-<li><strong><code>api/</code></strong>: Connection layers to retrieve graph data from the FastAPI backend served by the <code>cgc api start</code> process.</li>
-</ul>
-<h3 id="3-verification-test-suite-tests">3. Verification Test Suite (<code>tests/</code>)</h3>
-<p>The test suite ensures reliability across backends and language parsers:</p>
-<ul>
-<li><strong><code>unit/</code></strong>: Validates isolated logic blocks, such as specific regex matches, configuration expansions, or parser AST collections.</li>
-<li><strong><code>integration/</code></strong>: Verifies graph operations against actual database instances (KuzuDB, Neo4j, FalkorDB).</li>
-<li><strong><code>fixtures/</code></strong>: Minimal test codebases (e.g., mock Python classes or Javascript files) used by integration tests to check parser outputs.</li>
-</ul>
-<h3 id="4-enterprise-deployments-k8s">4. Enterprise Deployments (<code>k8s/</code>)</h3>
-<p>Contains Kubernetes descriptors:
-- <strong><code>deployment.yaml</code> &amp; <code>service.yaml</code></strong>: Manifests to deploy the FastAPI gateway and MCP server in cluster environments.
-- <strong><code>neo4j-deployment.yaml</code></strong>: Persistent volume claims and stateful sets for Neo4j database containers.</p>
-<hr />
-<h2 id="entry-points-for-extension">Entry Points for Extension</h2>
-<h3 id="adding-support-for-a-new-language">Adding Support for a New Language</h3>
-<ol>
-<li>Create a language module under <code>src/codegraphcontext/tools/languages/</code> inheriting from the base parser.</li>
-<li>Define AST query patterns in <code>queries/&lt;language&gt;/tags.scm</code>.</li>
-<li>Add the parser registration in <code>parser_factory.py</code>.</li>
-<li>Run language tests via <code>scripts/test_all_parsers.py</code>.</li>
-</ol>
-<h3 id="implementing-a-new-mcp-tool">Implementing a New MCP Tool</h3>
-<ol>
-<li>Register the tool schema definition in <code>src/codegraphcontext/tool_definitions.py</code>.</li>
-<li>Add a matching tool handler module in <code>src/codegraphcontext/tools/handlers/</code>.</li>
-<li>Map the tool handler execution path inside <code>src/codegraphcontext/server.py</code>.</li>
-</ol>
-<h3 id="debugging-database-drivers">Debugging Database Drivers</h3>
-<ul>
-<li>Database implementations are isolated in <code>src/codegraphcontext/core/</code>. Modify queries or connection parameters inside the respective driver wrapper file.</li>
-</ul>
+        <h1 id="developer-onboarding-and-code-tour">Developer Onboarding and Code Tour</h1>
+<p>The repository contains the Python CLI/server, a React website and graph viewer, documentation, and tests. Start with an editable install from the <a href="../../contributing/">contributing guide</a>.</p>
+<h2 id="source-map">Source map</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/codegraphcontext/__main__.py</code></td>
+<td>Python module entry point</td>
+</tr>
+<tr>
+<td><code>src/codegraphcontext/cli/main.py</code></td>
+<td>Typer command registration; <code>cgc</code> and <code>codegraphcontext</code> entry points</td>
+</tr>
+<tr>
+<td><code>src/codegraphcontext/cli/cli_helpers.py</code></td>
+<td>Service initialization and shared CLI operations</td>
+</tr>
+<tr>
+<td><code>src/codegraphcontext/cli/config_manager.py</code></td>
+<td>Settings, contexts, storage paths, and workspace mappings</td>
+</tr>
+<tr>
+<td><code>src/codegraphcontext/core/__init__.py</code></td>
+<td>Backend selection and fallback</td>
+</tr>
+<tr>
+<td><code>src/codegraphcontext/core/database*.py</code></td>
+<td>Relate, Neo4j (<code>database.py</code>), FalkorDB Lite/remote, KuzuDB, LadybugDB, and Nornic adapters</td>
+</tr>
+<tr>
+<td><code>src/codegraphcontext/core/backend_defaults.py</code></td>
+<td>Shared platform/Python policy for new installations and contexts</td>
+</tr>
+<tr>
+<td><code>src/codegraphcontext/core/embedded_schema.py</code></td>
+<td>Shared embedded graph schema</td>
+</tr>
+<tr>
+<td><code>src/codegraphcontext/tools/graph_builder.py</code></td>
+<td>Graph-builder entry point and file-extension registry</td>
+</tr>
+<tr>
+<td><code>src/codegraphcontext/tools/tree_sitter_parser.py</code></td>
+<td>Language-parser dispatch</td>
+</tr>
+<tr>
+<td><code>src/codegraphcontext/tools/languages/</code></td>
+<td>Language queries and extraction implementations</td>
+</tr>
+<tr>
+<td><code>src/codegraphcontext/tools/indexing/</code></td>
+<td>Discovery, parsing, resolution, persistence, schema, and phase timings</td>
+</tr>
+<tr>
+<td><code>src/codegraphcontext/tools/scip_indexer.py</code></td>
+<td>External SCIP integration</td>
+</tr>
+<tr>
+<td><code>src/codegraphcontext/tools/code_finder.py</code></td>
+<td>Graph search and relationship analysis</td>
+</tr>
+<tr>
+<td><code>src/codegraphcontext/server.py</code></td>
+<td>MCP server lifecycle, dispatch, contexts, jobs, and watchers</td>
+</tr>
+<tr>
+<td><code>src/codegraphcontext/tool_definitions.py</code></td>
+<td>Authoritative MCP input schemas</td>
+</tr>
+<tr>
+<td><code>src/codegraphcontext/tools/handlers/</code></td>
+<td>MCP tool-handler implementations</td>
+</tr>
+<tr>
+<td><code>src/codegraphcontext/core/watcher.py</code></td>
+<td>Filesystem monitoring and incremental updates</td>
+</tr>
+<tr>
+<td><code>src/codegraphcontext/core/cgc_bundle.py</code></td>
+<td>Bundle serialization, verification, encryption, and import</td>
+</tr>
+<tr>
+<td><code>src/codegraphcontext/api/</code></td>
+<td>HTTP gateway, REST bridge, MCP HTTP/SSE transports, and authentication</td>
+</tr>
+<tr>
+<td><code>src/codegraphcontext/viz/server.py</code></td>
+<td>Separate local visualization server</td>
+</tr>
+<tr>
+<td><code>website/src/</code></td>
+<td>React landing pages, playground, viewer, and browser parsing</td>
+</tr>
+<tr>
+<td><code>website/api/</code></td>
+<td>Hosted serverless handlers, including bundle-generation services</td>
+</tr>
+<tr>
+<td><code>docs/docs/</code>, <code>docs/mkdocs.yml</code></td>
+<td>Published documentation content and navigation</td>
+</tr>
+<tr>
+<td><code>docs/hooks/mcp_catalog.py</code></td>
+<td>Build-time tool catalog and source-version generation</td>
+</tr>
+<tr>
+<td><code>tests/unit/</code>, <code>tests/integration/</code>, <code>tests/e2e/</code>, <code>tests/fixtures/</code></td>
+<td>Focused logic tests, backend/parser integration, workflows, and source fixtures</td>
+</tr>
+<tr>
+<td><code>scripts/</code></td>
+<td>Build, parser-audit, and maintenance helpers</td>
+</tr>
+<tr>
+<td><code>k8s/</code></td>
+<td>Deployment templates; review and configure before use</td>
+</tr>
+</tbody>
+</table>
+<p>The database adapters implement a compatible manager/driver/session surface; they do not all inherit from one common driver base class. Query dialects and native behavior still differ.</p>
+<h2 id="extension-workflows">Extension workflows</h2>
+<p>For a new language, extend the file-extension registry, parser dispatch, grammar manager, extraction module, fixtures, and regression coverage. Language query strings generally live inside the language module; there is no <code>parser_factory.py</code> or shared <code>queries/&lt;language&gt;/tags.scm</code> directory. Follow <a href="../../contributing_languages/">Adding Language Support</a>.</p>
+<p>For an MCP tool, add its input schema to <code>tool_definitions.py</code>, implement a handler, and register dispatch in <code>server.py</code>. The <a href="../../reference/mcp-catalog/">generated catalog</a> is rebuilt from that registry; verify the tool through the running transport as well as unit tests.</p>
+<p>For database changes, check the backend's session wrapper, the shared graph contract, the persistence writers, and relevant <code>CodeFinder</code> queries. Run KuzuDB and LadybugDB native checks in separate processes. See <a href="https://github.com/CodeGraphContext/CodeGraphContext/blob/main/docs/TESTING.md">testing instructions</a>.</p>
+<h2 id="website-versus-python-indexing">Website versus Python indexing</h2>
+<p><code>website/src/lib/parser.worker.ts</code> implements a separate WASM extraction path. Its grammar set and resolution are narrower than the Python engine. Hosted bundle generation uses the backend workflow; the website's serverless API is not the same service as <code>cgc api start</code>. See the <a href="../playground/">playground guide</a>.</p>
       </div>
     </main>
   </div>

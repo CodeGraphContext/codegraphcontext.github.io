@@ -8,6 +8,8 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/guides/datasource-indexing/">
+      
       
         <link rel="prev" href="../visualization/">
       
@@ -211,7 +213,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#ingesting-database-cache-schemas" class="md-skip">
+        <a href="#ingesting-database-and-cache-schemas" class="md-skip">
           Skip to content
         </a>
       
@@ -612,6 +614,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="../migrate-between-backends/"
           class="rw-sidebar__link ">
           Migrate Between Backends
@@ -654,6 +661,11 @@
           MCP Workflows
         </a>
         
+        <a href="../../cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="../../reference/mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -667,6 +679,11 @@
         <a href="../../reference/config/"
           class="rw-sidebar__link ">
           Configuration
+        </a>
+        
+        <a href="../../reference/config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="../../reference/troubleshooting/"
@@ -721,55 +738,67 @@
 
       <!-- The actual markdown content -->
       <div class="rw-main-content md-typeset">
-        <h1 id="ingesting-database-cache-schemas">Ingesting Database &amp; Cache Schemas</h1>
-<p>CodeGraphContext (CGC) goes beyond parsing code syntax—it allows developers to ingest database and cache schemas. By linking code functions to database columns or cache keys, CGC maps dependencies from the API layer down to the storage tables.</p>
-<hr />
-<h2 id="1-supported-datasources">1. Supported Datasources</h2>
-<p>CGC provides ingestion connectors for three primary database models:</p>
-<ol>
-<li><strong>Aurora MySQL / Relational Schemas</strong>: Ingests tables, columns, primary/foreign keys, and SQL constraints.</li>
-<li><strong>Apache Cassandra / Column-Family Schemas</strong>: Ingests keyspaces, column families (tables), columns, and cluster keys.</li>
-<li><strong>Redis / NoSQL Cache Stores</strong>: Ingests logical key namespace patterns and cache structure types.</li>
-</ol>
-<hr />
-<h2 id="2-ingesting-schemas-via-cli">2. Ingesting Schemas via CLI</h2>
-<p>Use the <code>cgc datasource</code> command group to configure and ingest datasource metadata.</p>
-<h3 id="a-ingesting-mysql-schemas">A. Ingesting MySQL Schemas</h3>
-<p>Connect to a MySQL database to extract table metadata and column datatypes:</p>
-<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>datasource<span class="w"> </span>mysql<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--port<span class="w"> </span><span class="m">3306</span><span class="w"> </span>--user<span class="w"> </span>app_user<span class="w"> </span>--password<span class="w"> </span>secure_pass<span class="w"> </span>--database<span class="w"> </span>main_db
+        <h1 id="ingesting-database-and-cache-schemas">Ingesting Database and Cache Schemas</h1>
+<p>CGC can ingest live schema metadata into the same graph as source code. These connectors are <strong>datasources</strong>, separate from the graph database used to store CGC's index.</p>
+<h2 id="drivers-and-supported-sources">Drivers and supported sources</h2>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Driver</th>
+<th>Extracted metadata</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MySQL / Aurora MySQL</td>
+<td><code>pymysql</code> or supported MySQL connector</td>
+<td>Tables and columns</td>
+</tr>
+<tr>
+<td>Cassandra</td>
+<td><code>cassandra-driver</code></td>
+<td>Keyspace tables and columns</td>
+</tr>
+<tr>
+<td>Redis</td>
+<td><code>redis</code> (included in the core installation)</td>
+<td>Sampled key patterns and key types</td>
+</tr>
+</tbody>
+</table>
+<p>Install optional SQL/Cassandra drivers with:</p>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"codegraphcontext[datasources]"</span>
 </code></pre></div>
-<p>This populates the active context with <code>DbTable</code> and <code>DbColumn</code> nodes, linking tables to columns via <code>CONTAINS</code> edges.</p>
-<h3 id="b-ingesting-cassandra-schemas">B. Ingesting Cassandra Schemas</h3>
-<p>Connect to a Cassandra cluster to extract keyspace schemas:</p>
-<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>datasource<span class="w"> </span>cassandra<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--port<span class="w"> </span><span class="m">9042</span><span class="w"> </span>--keyspace<span class="w"> </span>production_keyspace
+<h2 id="ingest-a-schema">Ingest a schema</h2>
+<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>datasource<span class="w"> </span>mysql<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--port<span class="w"> </span><span class="m">3306</span><span class="w"> </span>--user<span class="w"> </span>app_user<span class="w"> </span>--password<span class="w"> </span>YOUR_PASSWORD<span class="w"> </span>--database<span class="w"> </span>main_db
+cgc<span class="w"> </span>datasource<span class="w"> </span>cassandra<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--port<span class="w"> </span><span class="m">9042</span><span class="w"> </span>--keyspace<span class="w"> </span>app_keyspace
+cgc<span class="w"> </span>datasource<span class="w"> </span>redis<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--port<span class="w"> </span><span class="m">6379</span><span class="w"> </span>--db<span class="w"> </span><span class="m">0</span><span class="w"> </span>--max-keys<span class="w"> </span><span class="m">10000</span>
 </code></pre></div>
-<p>This populates the context with keyspace tables and columns.</p>
-<h3 id="c-ingesting-redis-key-patterns">C. Ingesting Redis Key Patterns</h3>
-<p>Analyze active Redis databases to extract key schemas:</p>
-<div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>datasource<span class="w"> </span>redis<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--port<span class="w"> </span><span class="m">6379</span><span class="w"> </span>--db<span class="w"> </span><span class="m">0</span>
-</code></pre></div>
-<p>This command runs key scans, resolves namespaces (e.g., <code>user:*:profile</code> or <code>session:*</code>), and populates <code>RedisKeyPattern</code> nodes.</p>
-<hr />
-<h2 id="3-resolving-code-to-database-relationships">3. Resolving Code-to-Database Relationships</h2>
-<p>After ingesting both your codebase (via <code>cgc index</code>) and your database schemas (via <code>cgc datasource</code>), CGC runs static query analysis.</p>
-<p>It parses SQL query strings and Redis command invocations inside your code functions (e.g., <code>SELECT user_id FROM users</code> or <code>redis.get(f"user:{user_id}:profile")</code>) and resolves target nodes.</p>
-<h3 id="resulting-edges">Resulting Edges:</h3>
+<p>Replace the placeholders with the intended connection settings. Optional <code>--name</code> and <code>--env</code> identify the datasource. Use <code>--context</code> to choose a named CGC graph workspace. MySQL and Cassandra accept <code>--ssl-verify</code> and <code>--ssl-ca-certs</code>; consult the subcommand's <code>--help</code> for authentication and TLS options. The Redis command exposes a bounded scan through <code>--max-keys</code>.</p>
+<p>The ingesters write <code>Datasource</code>, <code>DbTable</code>, <code>DbColumn</code>, and <code>RedisKeyPattern</code> nodes. Tables link to columns using <strong><code>HAS_COLUMN</code></strong>; tables and patterns link to <code>Datasource</code> using <strong><code>STORED_IN</code></strong>. Useful properties include <code>DbTable.fqn</code>, <code>DbColumn.type</code>, <code>DbColumn.is_primary_key</code>, and <code>RedisKeyPattern.key_type</code>.</p>
+<h2 id="code-to-storage-coverage">Code-to-storage coverage</h2>
+<p>Source indexing has separate extraction passes for supported Java ORM annotations, SQL/query constructs, MyBatis XML mappers, and Spring Data derived queries. These can write:</p>
 <ul>
-<li><strong><code>READS</code></strong>: Ingested when a function queries database tables, reads columns, or fetches Redis key patterns.</li>
-<li><strong><code>WRITES</code></strong>: Ingested when a function writes data to tables (INSERT, UPDATE, DELETE) or modifies cache keys.</li>
+<li><code>MAPS_TO</code>: Class → DbTable.</li>
+<li><code>READS</code> / <code>WRITES</code>: Function → DbTable.</li>
 </ul>
-<hr />
-<h2 id="4-querying-datasource-relationships">4. Querying Datasource Relationships</h2>
-<p>Once the unified graph is created, you can query relationships using Cypher:</p>
-<h3 id="example-a-trace-functions-modifying-a-table">Example A: Trace Functions Modifying a Table</h3>
-<div class="highlight"><pre><span></span><code><span class="k">MATCH</span><span class="w"> </span><span class="p">(</span><span class="n">fn</span><span class="p">:</span><span class="n">Function</span><span class="p">)</span><span class="o">-[</span><span class="p">:</span><span class="n">WRITES</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">table</span><span class="p">:</span><span class="n">DbTable</span><span class="w"> </span><span class="p">{</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="s">'orders'</span><span class="p">})</span>
-<span class="k">RETURN</span><span class="w"> </span><span class="n">fn</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">fn</span><span class="p">.</span><span class="n">path</span>
+<p>Coverage depends on the source construct and whether its target can be resolved. Ingesting schemas does not automatically provide general SQL dataflow, Redis command tracing, foreign-key traversal, or a mapping from every function to every column. <code>find_datasource_nodes</code> queries the stored graph; it is not a live connection check.</p>
+<h2 id="inspect-the-result">Inspect the result</h2>
+<div class="highlight"><pre><span></span><code><span class="k">MATCH</span><span class="w"> </span><span class="p">(</span><span class="n">t</span><span class="p">:</span><span class="n">DbTable</span><span class="p">)</span><span class="o">-[</span><span class="p">:</span><span class="n">HAS_COLUMN</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">c</span><span class="p">:</span><span class="n">DbColumn</span><span class="p">)</span>
+<span class="k">RETURN</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="n">fqn</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">.</span><span class="n">type</span>
+<span class="k">LIMIT</span><span class="w"> </span><span class="m">50</span>
 </code></pre></div>
-<h3 id="example-b-identify-functions-interfacing-with-cache-patterns">Example B: Identify Functions Interfacing with Cache Patterns</h3>
-<div class="highlight"><pre><span></span><code><span class="k">MATCH</span><span class="w"> </span><span class="p">(</span><span class="n">fn</span><span class="p">:</span><span class="n">Function</span><span class="p">)</span><span class="o">-[</span><span class="p">:</span><span class="n">READS</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">cache</span><span class="p">:</span><span class="n">RedisKeyPattern</span><span class="p">)</span>
-<span class="k">WHERE</span><span class="w"> </span><span class="n">cache</span><span class="p">.</span><span class="n">pattern</span><span class="w"> </span><span class="n">CONTAINS</span><span class="w"> </span><span class="s">'session'</span>
-<span class="k">RETURN</span><span class="w"> </span><span class="n">fn</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">cache</span><span class="p">.</span><span class="n">pattern</span>
+<div class="highlight"><pre><span></span><code><span class="k">MATCH</span><span class="w"> </span><span class="p">(</span><span class="n">fn</span><span class="p">:</span><span class="n">Function</span><span class="p">)</span><span class="o">-[</span><span class="p">:</span><span class="n">WRITES</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">table</span><span class="p">:</span><span class="n">DbTable</span><span class="p">)</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">table</span><span class="p">.</span><span class="n">name</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">'orders'</span>
+<span class="k">RETURN</span><span class="w"> </span><span class="n">fn</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">fn</span><span class="p">.</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="n">fn</span><span class="p">.</span><span class="n">line_number</span><span class="p">,</span><span class="w"> </span><span class="n">table</span><span class="p">.</span><span class="n">fqn</span>
+<span class="k">LIMIT</span><span class="w"> </span><span class="m">20</span>
 </code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="k">MATCH</span><span class="w"> </span><span class="p">(</span><span class="n">pattern</span><span class="p">:</span><span class="n">RedisKeyPattern</span><span class="p">)</span><span class="o">-[</span><span class="p">:</span><span class="n">STORED_IN</span><span class="o">]-&gt;</span><span class="p">(</span><span class="n">ds</span><span class="p">:</span><span class="n">Datasource</span><span class="p">)</span>
+<span class="k">RETURN</span><span class="w"> </span><span class="n">ds</span><span class="p">.</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">pattern</span><span class="p">.</span><span class="n">pattern</span><span class="p">,</span><span class="w"> </span><span class="n">pattern</span><span class="p">.</span><span class="n">key_type</span>
+<span class="k">LIMIT</span><span class="w"> </span><span class="m">20</span>
+</code></pre></div>
+<p>Verify the returned nodes and edges against the source schema and code. See the <a href="../../concepts/graph-model/">graph model</a> for the stored property contract.</p>
       </div>
     </main>
   </div>

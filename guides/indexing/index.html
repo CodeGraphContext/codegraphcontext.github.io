@@ -8,6 +8,8 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/guides/indexing/">
+      
       
         <link rel="prev" href="../../concepts/how-it-works/">
       
@@ -612,6 +614,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="../migrate-between-backends/"
           class="rw-sidebar__link ">
           Migrate Between Backends
@@ -654,6 +661,11 @@
           MCP Workflows
         </a>
         
+        <a href="../../cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="../../reference/mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -667,6 +679,11 @@
         <a href="../../reference/config/"
           class="rw-sidebar__link ">
           Configuration
+        </a>
+        
+        <a href="../../reference/config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="../../reference/troubleshooting/"
@@ -738,7 +755,7 @@ cgc<span class="w"> </span>index<span class="w"> </span>./src/core
 cgc<span class="w"> </span>index<span class="w"> </span>./src/main.py
 </code></pre></div>
 <h3 id="overwriting-the-index">Overwriting the Index</h3>
-<p>CGC tracks modification timestamps and file hashes to perform incremental scans. To force a full re-index of all files, bypass the cache with the <code>--force</code> flag:</p>
+<p>The CLI can skip an already-indexed repository when its indexed file count satisfies discovery. Re-running <code>index</code> is not a guarantee that changed file contents were refreshed. Use <code>cgc update .</code> (a rebuild), a running watcher, or explicitly delete and rebuild the repository index with <code>--force</code>:</p>
 <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>index<span class="w"> </span>--force
 </code></pre></div>
 <hr />

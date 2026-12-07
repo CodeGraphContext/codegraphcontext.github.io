@@ -8,11 +8,13 @@
       
       
       
+        <link rel="canonical" href="https://codegraphcontext.github.io/reference/config/">
+      
       
         <link rel="prev" href="../mcp-operating-notes/">
       
       
-        <link rel="next" href="../troubleshooting/">
+        <link rel="next" href="../config-defaults/">
       
       
         
@@ -612,6 +614,11 @@
           Portable CGC Bundles
         </a>
         
+        <a href="../../guides/playground/"
+          class="rw-sidebar__link ">
+          Website Playground
+        </a>
+        
         <a href="../../guides/migrate-between-backends/"
           class="rw-sidebar__link ">
           Migrate Between Backends
@@ -654,6 +661,11 @@
           MCP Workflows
         </a>
         
+        <a href="../../cookbook/"
+          class="rw-sidebar__link ">
+          MCP Cookbook
+        </a>
+        
         <a href="../mcp-catalog/"
           class="rw-sidebar__link ">
           MCP Input Schemas
@@ -667,6 +679,11 @@
         <a href="./"
           class="rw-sidebar__link rw-sidebar__link--active">
           Configuration
+        </a>
+        
+        <a href="../config-defaults/"
+          class="rw-sidebar__link ">
+          All Configuration Defaults
         </a>
         
         <a href="../troubleshooting/"
@@ -722,18 +739,45 @@
       <!-- The actual markdown content -->
       <div class="rw-main-content md-typeset">
         <h1 id="configuration-reference">Configuration Reference</h1>
-<p>CodeGraphContext (CGC) is configured using environment variables, local configuration files, and the CLI.</p>
+<p>CodeGraphContext (CGC) is configured using environment variables, local configuration files, and the CLI. The <a href="../config-defaults/">generated defaults catalog</a> lists every declared <code>cgc config</code> setting and its enumerated values for this documentation build. This guide explains behavior and runtime-only controls.</p>
 <hr />
 <h2 id="important-defaults-read-this-first">Important defaults (read this first)</h2>
 <p>These three points are the most common sources of confusion in older docs and issue reports:</p>
 <h3 id="default-database-backend">Default database backend</h3>
+<p>Fresh installations and new contexts use the platform/Python policy in <code>core/backend_defaults.py</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Python 3.10 / 3.11</th>
+<th>Python 3.12+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows</td>
+<td><code>relate</code></td>
+<td><code>relate</code></td>
+</tr>
+<tr>
+<td>Linux</td>
+<td><code>relate</code></td>
+<td><code>falkordb</code> (Lite)</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td><code>relate</code></td>
+<td><code>falkordb</code> (Lite)</td>
+</tr>
+</tbody>
+</table>
+<p>Relate is included in a standard install wherever it is the default. Linux/macOS with Python 3.12+ can opt in with <code>pip install 'codegraphcontext[relate]'</code>. Saved backend selections and existing contexts retain their engine; changing the default does not migrate data.</p>
 <p>An explicit <code>CGC_RUNTIME_DB_TYPE</code> override takes precedence over <code>DEFAULT_DATABASE</code> (<code>cgc config db</code>). Without either, CGC considers:</p>
 <ol>
 <li>FalkorDB Remote when <code>FALKORDB_HOST</code> is configured.</li>
-<li>On Windows or Python 3.10/3.11: Relate (included in a standard install).</li>
-<li>On Linux/macOS with Python 3.12+: FalkorDB Lite when usable, then available KuzuDB, available LadybugDB, configured Neo4j, then configured Nornic.</li>
+<li>Relate on Windows or Python 3.10/3.11. A Relate installation/store failure is reported without silently selecting another engine.</li>
+<li>On Linux/macOS with Python 3.12+: usable FalkorDB Lite, available KuzuDB, available LadybugDB, configured Neo4j, then configured Nornic.</li>
 </ol>
-<p>Saved choices, including explicitly selected KuzuDB contexts, keep their backend.</p>
 <p>Python/platform dependency markers affect which drivers exist. In particular, CGC excludes Kuzu on macOS/Windows with Python 3.14+, so Ladybug can become the embedded fallback there. Some explicitly requested backends can also fall back when unavailable. Check diagnostics for the engine actually selected. See <a href="../../concepts/backends/">Database Backends</a>.</p>
 <h3 id="neo4j-username-key">Neo4j username key</h3>
 <p>Use <strong><code>NEO4J_USERNAME</code></strong>, not <code>NEO4J_USER</code>. The latter is not a valid <code>cgc config set</code> key.</p>
@@ -806,12 +850,12 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 <tr>
 <td style="text-align: left;"><strong><code>DEFAULT_DATABASE</code></strong></td>
 <td style="text-align: left;">Windows or Python 3.10/3.11: <code>relate</code>; Linux/macOS with Python 3.12+: <code>falkordb</code></td>
-<td style="text-align: left;">Active database engine. Options: <code>relate</code>, <code>kuzudb</code>, <code>ladybugdb</code>, <code>falkordb</code>, <code>falkordb-remote</code>, <code>neo4j</code>, <code>nornic</code>. Saved selections take precedence.</td>
+<td style="text-align: left;">Active database engine. Options: <code>relate</code>, <code>kuzudb</code>, <code>ladybugdb</code>, <code>falkordb</code>, <code>falkordb-remote</code>, <code>neo4j</code>, <code>nornic</code>. Saved choices take precedence.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>ENABLE_AUTO_WATCH</code></strong></td>
 <td style="text-align: left;"><code>false</code></td>
-<td style="text-align: left;">When <code>true</code>, indexing a project automatically initializes a directory watcher.</td>
+<td style="text-align: left;">Starts a foreground watcher after successful CLI indexing; the terminal remains occupied until Ctrl+C.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>PARALLEL_WORKERS</code></strong></td>
@@ -909,7 +953,7 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 <tbody>
 <tr>
 <td style="text-align: left;"><strong><code>NEO4J_URI</code></strong></td>
-<td style="text-align: left;"><code>bolt://localhost:7687</code></td>
+<td style="text-align: left;">None (required)</td>
 <td style="text-align: left;">Server connection URI.</td>
 </tr>
 <tr>
@@ -924,7 +968,7 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>NEO4J_DATABASE</code></strong></td>
-<td style="text-align: left;"><code>neo4j</code></td>
+<td style="text-align: left;">None (server default)</td>
 <td style="text-align: left;">Logical database partition name.</td>
 </tr>
 </tbody>
@@ -942,7 +986,7 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 <tbody>
 <tr>
 <td style="text-align: left;"><strong><code>NORNIC_URI</code></strong></td>
-<td style="text-align: left;"><code>bolt://localhost:7687</code></td>
+<td style="text-align: left;">None (required)</td>
 <td style="text-align: left;">Server connection URI (supports <code>nornic://</code> and <code>bolt://</code> schemes).</td>
 </tr>
 <tr>
@@ -975,7 +1019,7 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 <tbody>
 <tr>
 <td style="text-align: left;"><strong><code>FALKORDB_HOST</code></strong></td>
-<td style="text-align: left;"><code>127.0.0.1</code></td>
+<td style="text-align: left;">None (required to select remote)</td>
 <td style="text-align: left;">Remote host address.</td>
 </tr>
 <tr>
@@ -1012,14 +1056,14 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong><code>KUZUDB_PATH</code></strong></td>
-<td style="text-align: left;"><code>~/.codegraphcontext/global/db/kuzudb/</code></td>
-<td style="text-align: left;">Root storage directory for KuzuDB files.</td>
-</tr>
-<tr>
 <td style="text-align: left;"><strong><code>RELATE_PATH</code></strong></td>
 <td style="text-align: left;"><code>~/.codegraphcontext/global/db/relate/</code></td>
 <td style="text-align: left;">Persistent Relate directory. Named/local contexts use their own <code>db/relate</code> directory.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>KUZUDB_PATH</code></strong></td>
+<td style="text-align: left;"><code>~/.codegraphcontext/global/db/kuzudb/</code></td>
+<td style="text-align: left;">Root storage directory for KuzuDB files.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>LADYBUGDB_PATH</code></strong></td>
@@ -1073,12 +1117,86 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 <h2 id="settings-precedence-levels">Settings Precedence Levels</h2>
 <p>CGC resolves configuration keys in the following hierarchical priority (highest level overrides lower levels):</p>
 <ol>
-<li><strong>CLI flag parameters</strong> — e.g. <code>cgc index --db neo4j</code>.</li>
-<li><strong>Runtime environment variables</strong> — shell/CI exports and <code>CGC_RUNTIME_DB_TYPE</code>.</li>
+<li><strong>CLI flag parameters</strong> — e.g. <code>cgc --database neo4j index .</code>. Root database/path options precede the command; command-specific <code>--context</code> follows it.</li>
+<li><strong>Runtime environment variables</strong> — shell/CI exports and <code>CGC_RUNTIME_DB_TYPE</code>. Named/per-repo context backend choices are also resolved before ordinary file defaults; see <a href="../../guides/contexts/">contexts</a>.</li>
 <li><strong>Project-local env</strong> — <code>.codegraphcontext/.env</code> / <code>.env</code> (per-repo mode only; see above).</li>
 <li><strong>User global settings</strong> — <code>~/.codegraphcontext/.env</code> (including values from <code>cgc config set</code>).</li>
 <li><strong>System defaults</strong> — hardcoded fallbacks in the package.</li>
 </ol>
+<h2 id="response-budgets-and-read-timeouts">Response budgets and read timeouts</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MAX_TOOL_RESPONSE_TOKENS</code></td>
+<td><code>0</code></td>
+<td>Approximate response budget, using four characters per token; <code>0</code> disables it.</td>
+</tr>
+<tr>
+<td><code>MAX_PROMPT_CHARS</code></td>
+<td><code>0</code></td>
+<td>Serialized character budget; the stricter nonzero response budget wins.</td>
+</tr>
+<tr>
+<td><code>TOOL_RESULT_LIMITS</code></td>
+<td><code>{}</code></td>
+<td>JSON map of per-tool result-count limits; missing entries use tool defaults.</td>
+</tr>
+<tr>
+<td><code>TOOL_QUERY_TIMEOUTS</code></td>
+<td><code>{}</code></td>
+<td>JSON map of per-statement read ceilings in seconds, enforced for Neo4j/Nornic/Relate. <code>0</code> disables an applicable ceiling.</td>
+</tr>
+</tbody>
+</table>
+<p>Read-timeout resolution uses a tool-specific configured value, then a built-in tool ceiling where defined, then the configured <code>default</code>, then the general built-in ceiling. Output limits constrain serialized responses, not native query memory. See <a href="../mcp-operating-notes/#memory-response-limits-and-ownership">operating notes</a>.</p>
+<h2 id="runtime-environment-controls">Runtime environment controls</h2>
+<p>These settings are read from the process environment; they are not all accepted by <code>cgc config set</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CGC_RUNTIME_DB_TYPE</code>, <code>CGC_RUNTIME_DB_PATH</code></td>
+<td>Per-invocation backend/path overrides used by CLI root options</td>
+</tr>
+<tr>
+<td><code>CGC_EMBEDDED_BUFFER_POOL_MB</code></td>
+<td>Native Kuzu/Ladybug buffer pool in MiB; default <code>4096</code>, <code>0</code> delegates to the library</td>
+</tr>
+<tr>
+<td><code>CGC_WATCH_POLLING</code></td>
+<td>Use polling for filesystem watching (<code>1</code>/<code>true</code>), as an alternative to <code>--poll</code></td>
+</tr>
+<tr>
+<td><code>CGC_ALLOWED_ROOTS</code></td>
+<td>Additional allowed filesystem roots; colon-separated on Unix, semicolon-separated on Windows</td>
+</tr>
+<tr>
+<td><code>CGC_OUTPUT_FORMAT</code></td>
+<td><code>json</code> (default) or optional <code>gcf</code> for stdio tool responses</td>
+</tr>
+<tr>
+<td><code>CGC_MCP_ALLOWED_HOSTS</code>, <code>CGC_MCP_ALLOWED_ORIGINS</code></td>
+<td>HTTP MCP transport Host/Origin checks; see <a href="../api/">HTTP API</a></td>
+</tr>
+<tr>
+<td><code>CGC_BUNDLE_SIGN_KEY</code>, <code>CGC_BUNDLE_VERIFY_KEY</code>, <code>CGC_BUNDLE_PASSWORD</code></td>
+<td>Bundle signing, verification, and encryption; see <a href="../../guides/bundles/">bundles</a></td>
+</tr>
+</tbody>
+</table>
+<p>LLM provider keys are also environment settings. Browser BYOK settings and the local Python visualizer have separate provider configuration; see <a href="../../guides/visualization/">visualization</a> and <a href="../../guides/playground/">playground</a>.</p>
       </div>
     </main>
   </div>
