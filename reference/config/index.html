@@ -1151,7 +1151,7 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 <tr>
 <td><code>TOOL_RESULT_LIMITS</code></td>
 <td><code>{}</code></td>
-<td>JSON map of per-tool result-count limits; missing entries use tool defaults.</td>
+<td>JSON map of per-tool result-count limits and ceilings for supported relationship queries. Missing entries use tool defaults.</td>
 </tr>
 <tr>
 <td><code>TOOL_QUERY_TIMEOUTS</code></td>
@@ -1160,6 +1160,16 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 </tr>
 </tbody>
 </table>
+<p>MCP clients can set <code>result_limit</code> to a positive integer for <code>find_callers</code>,
+<code>find_callees</code>, <code>find_importers</code>, <code>find_functions_by_argument</code>,
+<code>find_functions_by_decorator</code>, <code>who_modifies</code>, and <code>overrides</code> queries in
+<code>analyze_code_relationships</code>. Aliases share the canonical query's settings.
+The default row limit is 20 and the default ceiling for an override is 100.
+Set <code>TOOL_RESULT_LIMITS={"find_callers": 30, "find_callers_max": 80}</code> to change
+both for callers. The effective ceiling is at least as high as the configured
+default. When a request exceeds the ceiling, the response reports the original
+<code>result_limit_requested</code> and the applied <code>result_limit</code>. The serialized response
+budget still applies.</p>
 <p>Read-timeout resolution uses a tool-specific configured value, then a built-in tool ceiling where defined, then the configured <code>default</code>, then the general built-in ceiling. Output limits constrain serialized responses, not native query memory. See <a href="../mcp-operating-notes/#memory-response-limits-and-ownership">operating notes</a>.</p>
 <h2 id="runtime-environment-controls">Runtime environment controls</h2>
 <p>These settings are read from the process environment; they are not all accepted by <code>cgc config set</code>:</p>
