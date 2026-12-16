@@ -892,7 +892,7 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 <tr>
 <td style="text-align: left;"><strong><code>IGNORE_TEST_FILES</code></strong></td>
 <td style="text-align: left;"><code>false</code></td>
-<td style="text-align: left;">When <code>true</code>, skips files containing test keywords or directories like <code>tests/</code>.</td>
+<td style="text-align: left;">When <code>true</code>, indexing and watch skip files under <code>test/</code>, <code>tests/</code>, or <code>__tests__/</code> within the index root, and filenames such as <code>test_app.py</code>, <code>app_test.go</code>, <code>app.test.ts</code>, and <code>app.spec.ts</code>. Matching is case-insensitive.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>IGNORE_HIDDEN_FILES</code></strong></td>
