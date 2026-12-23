@@ -1170,6 +1170,10 @@ both for callers. The effective ceiling is at least as high as the configured
 default. When a request exceeds the ceiling, the response reports the original
 <code>result_limit_requested</code> and the applied <code>result_limit</code>. The serialized response
 budget still applies.</p>
+<p><code>module_deps</code> queries take no per-call <code>result_limit</code>. Their <code>importers</code> and
+<code>imports</code> lists are each cut at <code>TOOL_RESULT_LIMITS={"module_deps": N}</code> (default
+50). The response sets <code>truncated</code> when either list was cut, and
+<code>importers_truncated</code> / <code>imports_truncated</code> in its <code>results</code> name the list.</p>
 <p>Read-timeout resolution uses a tool-specific configured value, then a built-in tool ceiling where defined, then the configured <code>default</code>, then the general built-in ceiling. Output limits constrain serialized responses, not native query memory. See <a href="../mcp-operating-notes/#memory-response-limits-and-ownership">operating notes</a>.</p>
 <h2 id="runtime-environment-controls">Runtime environment controls</h2>
 <p>These settings are read from the process environment; they are not all accepted by <code>cgc config set</code>:</p>
