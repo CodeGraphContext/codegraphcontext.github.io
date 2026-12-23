@@ -1153,7 +1153,12 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 <tr>
 <td><code>MAX_PROMPT_CHARS</code></td>
 <td><code>0</code></td>
-<td>Serialized character budget; the stricter nonzero response budget wins.</td>
+<td>Serialized character budget. The stricter nonzero response budget wins.</td>
+</tr>
+<tr>
+<td><code>FIND_CODE_MAX_CHARS</code></td>
+<td><code>24000</code></td>
+<td>Character budget for serialized MCP <code>find_code</code> text. Set to <code>0</code> to disable only this limit.</td>
 </tr>
 <tr>
 <td><code>TOOL_RESULT_LIMITS</code></td>
@@ -1202,7 +1207,13 @@ can match more than one source.</p>
 per-source lists, a match already present there is represented by
 <code>{"ranked_results_index": 0}</code> for the first ranked match, and so on. Resolve
 these zero-based indexes against <code>ranked_results</code> to read the full rows.
-Other matches remain complete objects.</p>
+Other matches remain objects. If <code>FIND_CODE_MAX_CHARS</code> is the binding limit,
+large JSON responses keep the match locations and shorten source and docstring
+fields first. A shortened field has a <code>source_total_chars</code> or
+<code>docstring_total_chars</code> count, and the response includes <code>truncated</code> and a notice.
+If the metadata alone is too large, the output uses the usual bounded preview.
+A stricter global budget still takes precedence. These settings limit serialized
+text, not the amount of data fetched from the database.</p>
 <p>Read-timeout resolution uses a tool-specific configured value, then a built-in tool ceiling where defined, then the configured <code>default</code>, then the general built-in ceiling. Output limits constrain serialized responses, not native query memory. See <a href="../mcp-operating-notes/#memory-response-limits-and-ownership">operating notes</a>.</p>
 <h2 id="runtime-environment-controls">Runtime environment controls</h2>
 <p>These settings are read from the process environment; they are not all accepted by <code>cgc config set</code>:</p>
