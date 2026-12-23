@@ -997,7 +997,8 @@ cgc<span class="w"> </span>bundle<span class="w"> </span>inspect<span class="w">
 cgc<span class="w"> </span>bundle<span class="w"> </span>verify<span class="w"> </span>&lt;file.cgc&gt;
 cgc<span class="w"> </span>bundle<span class="w"> </span>diff<span class="w"> </span>&lt;before.cgc&gt;<span class="w"> </span>&lt;after.cgc&gt;<span class="w"> </span><span class="o">[</span>--json<span class="o">]</span>
 cgc<span class="w"> </span>bundle<span class="w"> </span>merge<span class="w"> </span>&lt;first.cgc&gt;<span class="w"> </span>&lt;second.cgc&gt;<span class="w"> </span>--output<span class="w"> </span>combined.cgc
-cgc<span class="w"> </span>bundle<span class="w"> </span>migrate<span class="w"> </span>&lt;checkpoint.cgc&gt;<span class="w"> </span>--from<span class="w"> </span>BACKEND<span class="w"> </span>--to<span class="w"> </span>BACKEND<span class="w"> </span><span class="o">[</span>--source-path<span class="w"> </span>PATH<span class="o">]</span><span class="w"> </span><span class="o">[</span>--target-path<span class="w"> </span>PATH<span class="o">]</span>
+cgc<span class="w"> </span>bundle<span class="w"> </span>migrate<span class="w"> </span>&lt;checkpoint.cgc&gt;<span class="w"> </span>--from<span class="w"> </span>BACKEND<span class="w"> </span>--to<span class="w"> </span>BACKEND<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="o">[</span>--source-path<span class="w"> </span>PATH<span class="o">]</span><span class="w"> </span><span class="o">[</span>--target-path<span class="w"> </span>PATH<span class="o">]</span><span class="w"> </span><span class="o">[</span>--source-python<span class="w"> </span>PATH<span class="o">]</span>
 
 <span class="c1"># Shortcuts</span>
 cgc<span class="w"> </span><span class="nb">export</span><span class="w"> </span>my-project.cgc<span class="w"> </span>--repo<span class="w"> </span>/path/to/project
@@ -1007,7 +1008,8 @@ cgc<span class="w"> </span>load<span class="w"> </span>numpy
 <p>Use <code>--yes</code> / <code>-y</code> with <code>--clear</code> to skip the destructive-import confirmation (required in CI/non-interactive shells).</p>
 <p><code>bundle migrate</code> copies the entire indexed graph into an empty target and retains
 the export checkpoint. Embedded endpoints require explicit paths. Use
-<code>--source-python</code> when the source driver needs another interpreter. See
+<code>--source-python</code> to export with a Python executable that has CGC and the source
+driver installed. The target uses the interpreter running CGC. See
 <a href="../../guides/migrate-between-backends/">Migrate Between Backends</a> for preparation,
 verification, and recovery.</p>
 <h4 id="registry"><code>registry</code></h4>
