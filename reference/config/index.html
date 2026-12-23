@@ -1186,6 +1186,18 @@ default ceiling 200). Configure it with <code>TOOL_RESULT_LIMITS={"find_dead_cod
 50, "find_dead_code_max": 200}</code>. The effective ceiling is never below the
 configured default, and clamped calls report <code>result_limit_requested</code> and
 <code>result_limit_notice</code>.</p>
+<p><code>find_code</code> returns up to 15 ranked matches and 20 matches per source by
+default. The <code>find_code</code> configuration entry caps each source and can also
+lower the ranked limit. Pass a positive integer <code>result_limit</code> to set the
+same maximum for all lists in a single search. The default override ceiling
+is 50, adjustable with <code>find_code_max</code> in <code>TOOL_RESULT_LIMITS</code>. The ceiling
+cannot be lower than the configured default. A search may return large
+source strings, so the serialized response budget still applies.</p>
+<p>Check <code>truncated</code> before treating a search as complete. The search fetches
+one extra row per source to detect cuts. A <code>true</code> value for
+<code>total_matches_is_lower_bound</code> or <code>&lt;key&gt;_total_is_lower_bound</code> marks the
+corresponding count as a lower bound across the matching rows. A symbol
+can match more than one source.</p>
 <p><code>find_code</code> puts complete ranked matches in <code>results.ranked_results</code>. In the
 per-source lists, a match already present there is represented by
 <code>{"ranked_results_index": 0}</code> for the first ranked match, and so on. Resolve
