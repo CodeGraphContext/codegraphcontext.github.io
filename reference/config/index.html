@@ -890,14 +890,19 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 <td style="text-align: left;">Skips source files exceeding this size limit (in Megabytes).</td>
 </tr>
 <tr>
+<td style="text-align: left;"><strong><code>MAX_DEPTH</code></strong></td>
+<td style="text-align: left;"><code>unlimited</code></td>
+<td style="text-align: left;">Limits indexing and watch to a depth relative to each root, including indexed dependencies. <code>1</code> includes only files in the root directory. <code>2</code> also includes files in its immediate subdirectories. Blank, non-numeric and non-positive values leave the depth unlimited.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><strong><code>IGNORE_TEST_FILES</code></strong></td>
 <td style="text-align: left;"><code>false</code></td>
 <td style="text-align: left;">When <code>true</code>, indexing and watch skip files under <code>test/</code>, <code>tests/</code>, or <code>__tests__/</code> within the index root, and filenames such as <code>test_app.py</code>, <code>app_test.go</code>, <code>app.test.ts</code>, and <code>app.spec.ts</code>. Matching is case-insensitive.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>IGNORE_HIDDEN_FILES</code></strong></td>
-<td style="text-align: left;"><code>true</code></td>
-<td style="text-align: left;">When <code>true</code>, skips dotfiles and hidden folders (e.g., <code>.github/</code>).</td>
+<td style="text-align: left;"><code>false</code></td>
+<td style="text-align: left;">When <code>true</code>, indexing and watch skip dotfiles (including <code>.gitignore</code> and <code>.env</code>) and dot-directories such as <code>.github/</code> below the index root. The root itself may have a leading dot. Ignore rules still apply in both modes.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>INDEX_VARIABLES</code></strong></td>
@@ -916,6 +921,8 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 </tr>
 </tbody>
 </table>
+<p><strong>Upgrading with a saved configuration</strong></p>
+<p>Earlier versions could save <code>IGNORE_HIDDEN_FILES=true</code> without applying it. To keep indexing dotfiles on upgrade, run <code>cgc config set IGNORE_HIDDEN_FILES false</code> before your next index or watch sync. Projects with no saved value keep their previous behavior.</p>
 <h3 id="optional-scip-indexer-configurations">Optional SCIP Indexer Configurations</h3>
 <table>
 <thead>
