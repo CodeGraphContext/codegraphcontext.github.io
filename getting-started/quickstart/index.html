@@ -776,6 +776,7 @@ cgc<span class="w"> </span>index
 <p>To see what other functions <code>handle_request</code> calls:</p>
 <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>analyze<span class="w"> </span>calls<span class="w"> </span>handle_request
 </code></pre></div>
+<p>Both commands accept <code>--limit</code>, for example <code>cgc analyze callers handle_request --limit 50</code>. The configured per-query ceiling still applies; the CLI reports when a request is capped or results are truncated. See <a href="../../reference/config/">result-limit configuration</a> for details.</p>
 <p>To find a call chain/path between two functions (e.g., from <code>main</code> to <code>save_record</code>):</p>
 <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>analyze<span class="w"> </span>chain<span class="w"> </span>main<span class="w"> </span>save_record
 </code></pre></div>

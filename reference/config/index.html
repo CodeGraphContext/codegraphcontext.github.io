@@ -1158,7 +1158,7 @@ cgc<span class="w"> </span>config<span class="w"> </span><span class="nb">set</s
 <tr>
 <td><code>TOOL_RESULT_LIMITS</code></td>
 <td><code>{}</code></td>
-<td>JSON map of per-tool result-count limits and ceilings for supported relationship queries. Missing entries use tool defaults.</td>
+<td>JSON map of per-tool result-count limits and ceilings for supported relationship queries. Missing entries use tool defaults. Two special keys cap every list in every tool response: <code>response_list</code> (default <code>100</code>) for envelope and row lists, and <code>nested_list</code> (default <code>20</code>) for lists inside rows. Each named list that gets cut gains a <code>&lt;key&gt;_total</code> sibling holding its full length, and the response gets <code>truncated: true</code>. A tool, query type or per-call <code>result_limit</code> above <code>response_list</code> keeps its limit for its row list. <code>execute_cypher_query</code> results are not rewritten, because their row shape comes from the query.</td>
 </tr>
 <tr>
 <td><code>TOOL_QUERY_TIMEOUTS</code></td>
@@ -1181,6 +1181,16 @@ budget still applies.</p>
 <code>imports</code> lists are each cut at <code>TOOL_RESULT_LIMITS={"module_deps": N}</code> (default
 50). The response sets <code>truncated</code> when either list was cut, and
 <code>importers_truncated</code> / <code>imports_truncated</code> in its <code>results</code> name the list.</p>
+<p><code>find_dead_code</code> also accepts a positive integer <code>result_limit</code> (default 50,
+default ceiling 200). Configure it with <code>TOOL_RESULT_LIMITS={"find_dead_code":
+50, "find_dead_code_max": 200}</code>. The effective ceiling is never below the
+configured default, and clamped calls report <code>result_limit_requested</code> and
+<code>result_limit_notice</code>.</p>
+<p><code>find_code</code> puts complete ranked matches in <code>results.ranked_results</code>. In the
+per-source lists, a match already present there is represented by
+<code>{"ranked_results_index": 0}</code> for the first ranked match, and so on. Resolve
+these zero-based indexes against <code>ranked_results</code> to read the full rows.
+Other matches remain complete objects.</p>
 <p>Read-timeout resolution uses a tool-specific configured value, then a built-in tool ceiling where defined, then the configured <code>default</code>, then the general built-in ceiling. Output limits constrain serialized responses, not native query memory. See <a href="../mcp-operating-notes/#memory-response-limits-and-ownership">operating notes</a>.</p>
 <h2 id="runtime-environment-controls">Runtime environment controls</h2>
 <p>These settings are read from the process environment; they are not all accepted by <code>cgc config set</code>:</p>
