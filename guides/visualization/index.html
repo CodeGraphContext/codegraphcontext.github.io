@@ -837,6 +837,22 @@ Runcrate keep their priority over WorldRouter. An explicit <code>LITELLM_MODEL</
 precedence over all provider keys. Use only the WorldRouter key and unset
 <code>LITELLM_MODEL</code> to select it. AI queries send the question, graph schema and query
 results to the selected provider to generate and explain read-only Cypher queries.</p>
+<h3 id="natural-language-graph-queries-with-requesty">Natural-language graph queries with Requesty</h3>
+<p>The AI query feature can also use <a href="https://www.requesty.ai/">Requesty</a>, an
+OpenAI-compatible router in front of OpenAI, Anthropic, Google and other providers.
+Create a key at <a href="https://app.requesty.ai/api-keys">app.requesty.ai/api-keys</a> and set
+it before starting the server:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">REQUESTY_API_KEY</span><span class="o">=</span><span class="s2">"your-requesty-key"</span>
+cgc<span class="w"> </span>visualize
+</code></pre></div>
+<p>The default endpoint is <code>https://router.requesty.ai/v1</code> and the default model is
+<code>openai/gpt-4o-mini</code>. Set <code>REQUESTY_MODEL</code> to another <code>vendor/model</code> ID from the
+<a href="https://www.requesty.ai/models">model list</a>, for example
+<code>REQUESTY_MODEL=anthropic/claude-sonnet-5-5</code>. Set
+<code>REQUESTY_API_BASE=https://router.eu.requesty.ai/v1</code> to use the EU endpoint.</p>
+<p>All other provider keys keep their priority over Requesty, and an explicit
+<code>LITELLM_MODEL</code> takes precedence over all of them. Use only the Requesty key and
+unset <code>LITELLM_MODEL</code> to select it.</p>
 <hr />
 <h2 id="3-neo4j-browser-visualizations-neo4j-backend-only">3. Neo4j Browser Visualizations (Neo4j Backend Only)</h2>
 <p>If you are using Neo4j as your active database backend, you can leverage the native <strong>Neo4j Browser Console</strong> for complex Cypher queries.</p>
