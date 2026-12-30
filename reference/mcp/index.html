@@ -833,7 +833,7 @@ be a class/module disambiguator. It is not a database-context switch.</p>
 </tr>
 <tr>
 <td>Argument/decorator lookup</td>
-<td>Stored argument/decorator text; decorators use forms such as <code>@route</code>. Exact annotation membership differs from dead-code substring exclusions.</td>
+<td>An argument name or type, or a decorator name such as <code>app.route</code>. The leading <code>@</code> is optional, and <code>app.route</code> also matches <code>@app.route("/users")</code>. Names match exactly, unlike dead-code exclusions, which match substrings.</td>
 </tr>
 <tr>
 <td><code>who_modifies</code></td>
