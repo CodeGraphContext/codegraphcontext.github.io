@@ -779,7 +779,8 @@ cgc<span class="w"> </span>registry<span class="w"> </span>download<span class="
 cgc<span class="w"> </span>bundle<span class="w"> </span>load<span class="w"> </span>flask
 </code></pre></div>
 <p>Use names returned by the current registry. <code>cgc bundle load</code> (or <code>cgc load</code>) accepts a registry name or local file. It downloads a registry bundle when needed, then imports it. <code>cgc registry download --load</code> combines download and import.</p>
-<p>Browse the <a href="https://cgc.codes/#bundle-registry">public registry</a> for available bundles. Availability, age, source commit, and download size come from the registry metadata; no fixed list or refresh schedule is guaranteed.</p>
+<p>Browse the <a href="https://cgc.codes/#bundle-registry">public registry</a> for available bundles. Availability, age, source commit, and download size come from the registry metadata.</p>
+<p>A weekly job indexes <a href="https://github.com/CodeGraphContext/CodeGraphContext/blob/main/website/src/data/popular-repos.json">well-known repositories</a> at their latest release and replaces the bundle it made for the previous one. Every other bundle stays as it was when somebody generated or uploaded it.</p>
 <p>Request generation for a missing public GitHub repository:</p>
 <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>registry<span class="w"> </span>request<span class="w"> </span>https://github.com/pallets/flask
 </code></pre></div>
