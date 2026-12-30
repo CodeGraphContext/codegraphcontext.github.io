@@ -760,6 +760,11 @@ shows the source package version, all tools, every input property, required
 arguments, defaults, enums and nested constraints. It replaces manually
 maintained tool counts and old version labels. The connected server remains
 authoritative for its installed version and <code>disabledTools</code> configuration.</p>
+<p>To hide tools from every client, list them under <code>disabledTools</code> in an <code>mcp.json</code>
+in the server's working directory. <code>cgc mcp setup</code> keeps this list when it
+rewrites the file:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"CodeGraphContext"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"tools"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"disabledTools"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"delete_repository"</span><span class="p">]}}}}</span>
+</code></pre></div>
 <p>See <a href="../../getting-started/mcp-setup/">MCP setup</a> for client configuration and
 <a href="../mcp-operating-notes/">operating notes</a> for backend, memory, offline and
 lifecycle limitations.</p>

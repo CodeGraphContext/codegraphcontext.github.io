@@ -755,6 +755,63 @@
 <div class="highlight"><pre><span></span><code>cgc<span class="w"> </span>mcp<span class="w"> </span>setup
 </code></pre></div>
 <p>The wizard generates a reference <code>mcp.json</code> in the current directory and offers client configuration for its supported integrations. Review the generated command, environment, database choice, and destination. Client formats change independently of CGC; if the installed client does not recognize the generated entry, use its current vendor instructions below.</p>
+<p>The wizard adds CGC to the user-level file each client documents:</p>
+<table>
+<thead>
+<tr>
+<th>Client</th>
+<th>File written by the wizard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VS Code (Copilot)</td>
+<td><code>~/.copilot/mcp-config.json</code>, or <code>$COPILOT_HOME/mcp-config.json</code></td>
+</tr>
+<tr>
+<td>Cursor</td>
+<td><code>~/.cursor/mcp.json</code></td>
+</tr>
+<tr>
+<td>Windsurf (Devin Desktop)</td>
+<td><code>~/.config/devin/mcp_config.json</code>; <code>%APPDATA%\devin\mcp_config.json</code> on Windows</td>
+</tr>
+<tr>
+<td>Zed</td>
+<td><code>~/.config/zed/settings.json</code>; <code>%APPDATA%\Zed\settings.json</code> on Windows</td>
+</tr>
+<tr>
+<td>Claude Code</td>
+<td><code>~/.claude.json</code></td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td><code>~/.gemini/settings.json</code></td>
+</tr>
+<tr>
+<td>Codex</td>
+<td><code>~/.codex/config.toml</code>, or <code>$CODEX_HOME/config.toml</code></td>
+</tr>
+<tr>
+<td>Cline</td>
+<td><code>~/.cline/data/settings/cline_mcp_settings.json</code>, or <code>$CLINE_MCP_SETTINGS_PATH</code></td>
+</tr>
+<tr>
+<td>Roo Code</td>
+<td><code>mcp_settings.json</code> in the extension's VS Code storage</td>
+</tr>
+<tr>
+<td>Kiro</td>
+<td><code>~/.kiro/settings/mcp.json</code></td>
+</tr>
+<tr>
+<td>Antigravity</td>
+<td><code>~/.gemini/config/mcp_config.json</code></td>
+</tr>
+</tbody>
+</table>
+<p>If only an older Windsurf (<code>~/.codeium/windsurf/</code>) or Cline (VS Code storage) location exists, the wizard uses that one. Aider does not document MCP support, so the wizard writes nothing for it.</p>
+<p>Other settings in the file are kept, and the previous version is saved next to it with a <code>.cgc-backup</code> suffix. An existing CodeGraphContext entry is rewritten with only the keys that client accepts. Comments survive in Codex's TOML file; JSON files lose them, except in the backup. A file that cannot be edited safely is left untouched.</p>
 <p>The generated file can contain database credentials copied into its <code>env</code> object. Keep it out of source control when it contains private configuration. An embedded database does not require Neo4j credentials.</p>
 <h2 id="local-launch-configuration">Local launch configuration</h2>
 <p>For clients that use an <code>mcpServers</code> object, such as Cursor and Claude Desktop, merge this entry into the existing client configuration:</p>
@@ -799,6 +856,18 @@
 <tr>
 <td>VS Code</td>
 <td>Use <strong>MCP: Add Server</strong> and select a stdio command. Current Copilot and editor-managed configurations have different destinations and schemas; see the <a href="https://code.visualstudio.com/docs/agents/reference/mcp-configuration">configuration reference</a>.</td>
+</tr>
+<tr>
+<td>Codex</td>
+<td>User <code>~/.codex/config.toml</code>; uses <code>[mcp_servers.&lt;name&gt;]</code> tables. <code>codex mcp add CodeGraphContext -- cgc mcp start</code> writes the same entry. See <a href="https://developers.openai.com/codex/mcp">Codex MCP</a>.</td>
+</tr>
+<tr>
+<td>Gemini CLI</td>
+<td>User <code>~/.gemini/settings.json</code>; uses <code>mcpServers</code>. It refuses to start when an entry has unknown keys such as <code>disabled</code> or <code>alwaysAllow</code>. See <a href="https://geminicli.com/docs/tools/mcp-server">Gemini CLI MCP servers</a>.</td>
+</tr>
+<tr>
+<td>Antigravity</td>
+<td>User <code>~/.gemini/config/mcp_config.json</code>; uses <code>mcpServers</code>. See <a href="https://antigravity.google/docs/mcp">Antigravity MCP</a>.</td>
 </tr>
 <tr>
 <td>OpenCode</td>
